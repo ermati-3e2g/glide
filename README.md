@@ -2,7 +2,7 @@
 
 Adjust the volume or dim the screen without leaving the app you’re using. Glide tucks into a slim handle on either edge of your screen. Tap it for the full panel, or swipe on the handle to make a quick change.
 
-**[Download Glide 1.5 for Android](https://github.com/ermati-3e2g/glide/releases/download/v1.5/Glide-release.apk)** · [Release notes](https://github.com/ermati-3e2g/glide/releases/tag/v1.5) · Android 13 and up
+**[Download Glide 1.6 for Android](https://github.com/ermati-3e2g/glide/releases/download/v1.6/Glide-release.apk)** · [Release notes](https://github.com/ermati-3e2g/glide/releases/tag/v1.6) · Android 13 and up
 
 ## Pick a look
 
@@ -26,9 +26,9 @@ By default, start on the **upper half** of the handle for volume or the **lower 
 
 In **Gestures**, assign either half to Volume, Brightness, Move or Off. Try **Show gesture demo** for a walk-through of your setup. If the two halves feel too small, choose **Customize → Size → Long**.
 
-| Choose a look | Learn the gestures |
-| --- | --- |
-| <img src="docs/images/customize.png" width="300" alt="Glide showing the six Looks below a Hi-Fi radio preview"> | <img src="docs/images/gesture-demo.png" width="300" alt="Gesture demo highlighting where to tap to open the panel"> |
+| Choose a look | Learn the gestures | Share a preset |
+| --- | --- | --- |
+| <img src="docs/images/customize.png" width="260" alt="Glide showing the six Looks below a Hi-Fi radio preview"> | <img src="docs/images/gesture-demo.png" width="260" alt="Gesture demo highlighting where to tap to open the panel"> | <img src="docs/images/presets.png" width="260" alt="Presets with Import, Export all and individual Share buttons"> |
 
 ### Make it yours
 
@@ -38,7 +38,15 @@ In **Gestures**, assign either half to Volume, Brightness, Move or Off. Try **Sh
 - **Position** lets the panel follow the handle, open at a fixed spot, or float freely. In Float mode, drag the top grip to move the panel or tap it to close. Glide remembers separate positions for portrait and landscape.
 - **Panel controls** lets you add mute, play, pause and track skipping. Android sends playback commands to your active media app.
 
-Use **Presets → Save current setup** to keep your favorite combinations, including gestures, positions, theme and controls. Applying a preset keeps your current phone levels and startup preference. **Manage** lets you rename, update or delete a preset.
+## Share and restore presets
+
+Choose **Presets → Save current setup** and give your design a name. If you changed an existing design, choose **Manage → Update from current setup** before exporting.
+
+- **Share one design** by tapping **Share** on its card. Pick an app, or use **Manage → Export to file** to save a JSON file yourself.
+- **Back up your collection** before uninstalling Glide. Tap **Export all** and save `Glide-backup.json` in Downloads or a cloud folder. The backup includes every saved preset at the time of export.
+- **Restore or try a shared design** in Glide 1.6 or later. Save the file on your phone, open **Presets → Import**, and choose the file. Review the list, confirm **Import**, then tap **Apply** on the design you want.
+
+Glide skips identical copies and numbers different designs with the same name. Each file includes the preset names, appearance, controls, gestures and positions. Volume and brightness levels, permissions and startup preferences stay on your device.
 
 ## Everyday use
 

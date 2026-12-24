@@ -17,6 +17,12 @@
         <activity android:name=".AppearanceActivity" android:exported="false" />
         <activity android:name=".InteractionActivity" android:exported="false" />
         <activity android:name=".PresetActivity" android:exported="false" />
+        <provider android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.presets"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/preset_paths" />
+        </provider>
         <activity android:name=".AboutActivity" android:exported="false" />
         <receiver android:name=".Startup" android:exported="false">
             <intent-filter>
