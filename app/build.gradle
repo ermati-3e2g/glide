@@ -1,0 +1,34 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'dev.glide.edge'
+    compileSdk {
+        version = release(36) { minorApiLevel = 1 }
+    }
+
+    defaultConfig {
+        applicationId 'dev.glide.edge'
+        minSdk 33
+        targetSdk 36
+        versionCode 5
+        versionName '1.4'
+        testInstrumentationRunner 'dev.glide.edge.StartupCheck'
+        buildConfigField 'String', 'BUILD_DATE', '"' + new Date().format('yyyy-MM-dd HH:mm', TimeZone.getTimeZone('UTC')) + ' UTC"'
+    }
+    buildFeatures { buildConfig = true }
+
+    buildTypes {
+        release {
+            // Keep existing development installs and their data separate.
+            applicationIdSuffix '.release'
+            debuggable false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

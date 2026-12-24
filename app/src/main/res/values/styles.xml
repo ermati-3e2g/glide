@@ -1,0 +1,25 @@
+<resources>
+    <string name="live_levels">Volume %1$d%%\u2003·\u2003Brightness %2$d%%</string>
+    <string name="light_theme">Light mode</string>
+    <string name="boot">Start after restart</string>
+    <style name="Day" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F2F5F7</item>
+        <item name="android:colorAccent">#00685B</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+    <string name="stay_open">Keep open until I tap the grip</string>
+    <string name="swipe_hint">Tap to open. Hold and drag to move.\nUpper half · %1$s\u2003|\u2003Lower half · %2$s</string>
+    <string name="light_value">Brightness %1$d%%</string>
+    <string name="audio_value">Volume %1$d%%</string>
+    <string name="show_percentages">Show percentages</string>
+    <string name="percentage">%1$d%%</string>
+    <color name="ink">#10171D</color>
+    <style name="Glide" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ink</item>
+        <item name="android:colorAccent">#90E6D1</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

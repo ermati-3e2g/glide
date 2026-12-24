@@ -1,0 +1,128 @@
+package dev.glide.edge;
+
+import android.content.Context;
+import android.graphics.*;
+import android.view.*;
+
+import static dev.glide.edge.Art.*;
+
+// Constructed only by the overlay service with a live gesture host.
+@android.annotation.SuppressLint("ViewConstructor")
+final class EdgeHandle extends View {
+    interface Host {
+        void open();
+        void move(int delta,boolean save);
+        void readout(boolean light,int value);
+        void endSwipe();
+    }
+    private final Host host;
+    private final Look look;
+    private final Levels levels;
+    private final int slop;
+    private final boolean right;
+    private final float opacity;
+    private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+    private float downX,downY,origin;
+    private int action,limit,initial,last;
+    private boolean active,drag,blocked;
+
+    EdgeHandle(Context c,Host host,Look look,Levels levels,boolean right,float opacity) {
+        super(c);
+        this.host=host;
+        this.look=look;
+        this.levels=levels;
+        this.right=right;
+        this.opacity=opacity;
+        slop=ViewConfiguration.get(c).getScaledTouchSlop();
+        setClickable(true);
+        setContentDescription("Open Glide. Upper swipe "+Look.SWIPES[look.upper]+
+                ". Lower swipe "+Look.SWIPES[look.lower]+". Hold to move.");
+    }
+    private int d(float n) { return dp(getContext(),n); }
+
+    @Override protected void onDraw(Canvas c) {
+        float x=right?getWidth()-d(5):d(5);
+        float a=active?.96f:opacity;
+        p.setColor(0xff091119); p.setAlpha(Math.round(a*160));
+        c.drawRoundRect(x-d(3.5f),d(3),x+d(3.5f),getHeight()-d(3),d(4),d(4),p);
+        float mid=getHeight()/2f;
+        for(int i=0;i<2;i++) {
+            int zone=i==0?look.upper:look.lower;
+            p.setColor(active && zone<2 && action==zone?look.color(zone==1):0xfff1fffc);
+            p.setAlpha(Math.round(a*255));
+            float gap=look.upper==look.lower?-d(3):d(.8f);
+            c.drawRoundRect(x-d(2.3f),i==0?d(4):mid+gap,x+d(2.3f),
+                    i==0?mid-gap:getHeight()-d(4),d(3),d(3),p);
+        }
+    }
+    private final Runnable relocate=()->{
+        if(!active||drag) return;
+        drag=true;
+        action=2;
+        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+        invalidate();
+    };
+
+    @Override public boolean performClick() {
+        super.performClick();
+        host.open();
+        return true;
+    }
+
+    @Override public boolean onTouchEvent(MotionEvent e) {
+        int type=e.getActionMasked();
+        if(type==MotionEvent.ACTION_DOWN) {
+            downX=e.getRawX(); downY=e.getRawY();
+            action=e.getY()<getHeight()/2f?look.upper:look.lower;
+            active=true; drag=blocked=false;
+            postDelayed(relocate,Math.max(650,ViewConfiguration.getLongPressTimeout()));
+            invalidate();
+            return true;
+        }
+        if(!active) return true;
+        boolean cancel=type==MotionEvent.ACTION_CANCEL||type==MotionEvent.ACTION_POINTER_DOWN;
+        float dy=e.getRawY()-downY;
+        if(!cancel && !drag && Math.abs(dy)>slop) {
+            removeCallbacks(relocate);
+            drag=true;
+            if(action<2) {
+                boolean light=action==1;
+                limit=levels.max(light);
+                last=initial=levels.read(light);
+                origin=downY+Math.copySign(slop,dy);
+            }
+        }
+        if(!cancel && drag) {
+            if(action==2) host.move(Math.round(dy),type==MotionEvent.ACTION_UP);
+            else if(action<2 && !blocked) adjust(e.getRawY());
+        }
+        if(type==MotionEvent.ACTION_UP||cancel) {
+            active=false;
+            removeCallbacks(relocate);
+            invalidate();
+            if(drag && action<2) host.endSwipe();
+            if(cancel && drag && action==2) host.move(0,false);
+            if(!cancel&&!drag&&Math.abs(e.getRawX()-downX)<2*slop) performClick();
+        }
+        return true;
+    }
+
+    private void adjust(float y) {
+        boolean light=action==1;
+        float distance=d(220)*100f/look.speed;
+        int raw=initial+Math.round((origin-y)*limit/distance);
+        int target=Math.max(0,Math.min(limit,raw));
+        if(target!=last) {
+            if(!levels.write(light,target)) { blocked=true; return; }
+            last=target;
+        }
+        if(raw!=target) { initial=target; origin=y; }
+        host.readout(light,Math.round(last*100f/limit));
+    }
+
+    @Override protected void onDetachedFromWindow() {
+        removeCallbacks(relocate);
+        active=false;
+        super.onDetachedFromWindow();
+    }
+}
