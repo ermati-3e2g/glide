@@ -98,7 +98,7 @@ final class PresetFile {
             String key = reader.nextName();
             require(!settings.containsKey(key));
             switch (key) {
-                case DAY, NUMBERS, AUDIO, DISPLAY, MUTE, PLAY, SKIP, PIN, EdgeService.RIGHT -> {
+                case DAY, FOLLOW_SYSTEM, HAPTICS, NUMBERS, AUDIO, DISPLAY, MUTE, PLAY, SKIP, PIN, EdgeService.RIGHT -> {
                     require(reader.peek() == JsonToken.BOOLEAN);
                     settings.put(key, reader.nextBoolean());
                 }
@@ -126,6 +126,7 @@ final class PresetFile {
             case CASE -> value < CASES.length;
             case BACK, KEY, PAINT -> value < PAINTS.length;
             case BUTTON -> value < BUTTONS.length;
+            case KEY_SCALE -> value>=MIN_BUTTON && value<=MAX_BUTTON;
             case POSITION, "previousSize" -> value <= 2;
             case TOP, BOTTOM -> value < SWIPES.length;
             case SIZE -> value <= CUSTOM;

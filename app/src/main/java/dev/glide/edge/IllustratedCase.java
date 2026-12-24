@@ -83,7 +83,13 @@ final class IllustratedCase extends Illustration {
     // Artwork stays inside the two end caps, with a clear center for the controls.
     void draw(Canvas c,float width,float h,int type) {
         c.save();
-        c.scale(width/142,1);
+        // Keep the cap artwork proportional when the media controls sit beside the rails.
+        float artWidth=switch(type) {
+            case JUKEBOX, LAGOON, PANDA, PAGODA, COTTAGE, REWIND, HIVE -> width;
+            default -> Math.min(width,166);
+        };
+        c.translate((width-artWidth)/2,0);
+        c.scale(artWidth/142,1);
         float y=h-21;
         switch(type) {
             case LAGOON -> {
@@ -475,11 +481,11 @@ final class IllustratedCase extends Illustration {
             }
             case JUKEBOX -> {
                 for(int i=0;i<3;i++) {
-                    float x=6+i*6;
+                    float x=(3+i*3)*142/width;
                     int col=i==0?a:i==1?PAPER:b;
-                    arc(c,71,40,71-x,40-x,180,180,3,col);
-                    line(c,x,40,x,h-18,2,col);
-                    line(c,142-x,40,142-x,h-18,2,col);
+                    arc(c,71,35,71-x,30-i*5,180,180,2.2f,col);
+                    line(c,x,35,x,h-28,1.8f*142/width,col);
+                    line(c,142-x,35,142-x,h-28,1.8f*142/width,col);
                 }
                 box(c,25,y-12,117,y+12,9,NIGHT);
                 for(int x=32;x<117;x+=6) line(c,x,y-7,x,y+7,2,GLASS);

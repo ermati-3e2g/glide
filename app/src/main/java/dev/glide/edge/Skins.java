@@ -70,7 +70,7 @@ final class Skins {
     private void deck(Canvas c,float h,float v,float kick) {
         box(c,0,0,54,h,4,0xff66758a);
         box(c,1,1,53,h-1,3,look.track(0xff273142));
-        box(c,4,4,50,h-33,2,BLACK);
+        box(c,4,4,50,h-33,2,look.day?0xffc0cbd7:BLACK);
         float len=h-51;
         for (int i=0;i<24;i++) {
             float y=9+len*i/24;
@@ -92,7 +92,7 @@ final class Skins {
     private void pixel(Canvas c,float h,float v,float kick) {
         p.setAntiAlias(false);
         box(c,4,0,50,h,0,look.track(TRACK)); box(c,0,4,54,h-4,0,look.track(TRACK));
-        box(c,5,5,49,h-35,0,BLACK);
+        box(c,5,5,49,h-35,0,look.day?0xffb1bfd1:BLACK);
         float step=(h-46)/12;
         for(int i=0;i<12;i++) {
             float y=h-40-step*(i+1);
@@ -385,8 +385,8 @@ final class Skins {
         if(y>10) box(c,8,0,46,y-7,10,look.track(TRACK));
         if(y<h-10) box(c,8,y+7,46,h,10,color);
         float inset=down?5:0;
-        box(c,inset,y-3,54-inset,y+3,3,WHITE);
-        if(y<h-37) glyph(c,h-19,.84f,v,INK);
-        else glyph(c,20,.84f,v,WHITE);
+        box(c,inset,y-3,54-inset,y+3,3,Look.contrast(look.caseColor()));
+        if(y<h-37) glyph(c,h-19,.84f,v,Look.contrast(color));
+        else glyph(c,20,.84f,v,Look.contrast(look.track(TRACK)));
     }
 }

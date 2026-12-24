@@ -57,7 +57,7 @@ public final class EdgeService extends Service implements SharedPreferences.OnSh
         getSystemService(DisplayManager.class).registerDisplayListener(rotations,handler);
         levels = new Levels(this);
         prefs = getSharedPreferences(PREFS,MODE_PRIVATE);
-        look = new Look(prefs);
+        look = new Look(prefs,Look.isDay(prefs,getResources().getConfiguration()));
         prefs.registerOnSharedPreferenceChangeListener(this);
         registerReceiver(sleep,new IntentFilter(Intent.ACTION_SCREEN_OFF));
     }
@@ -307,7 +307,7 @@ public final class EdgeService extends Service implements SharedPreferences.OnSh
     }
 
     @Override public void onSharedPreferenceChanged(SharedPreferences p, String key) {
-        look = new Look(p);
+        look = new Look(p,Look.isDay(p,getResources().getConfiguration()));
         if (running && !moving) {
             if(Look.axis(landscape(),true).equals(key)||Look.axis(landscape(),false).equals(key)) {
                 if(expanded && look.placement!=Look.FOLLOW) applyPosition(coordinate(true),coordinate(false));
@@ -320,7 +320,12 @@ public final class EdgeService extends Service implements SharedPreferences.OnSh
 
     @Override public void onConfigurationChanged(Configuration config) {
         super.onConfigurationChanged(config);
+        if(prefs==null) return;
+        boolean day=Look.isDay(prefs,config);
+        boolean reopen=expanded && look.day!=day && window.getDisplay().getRotation()==rotation;
+        look=new Look(prefs,day);
         relayout();
+        if(reopen && running) expand();
     }
 
     private void relayout() {

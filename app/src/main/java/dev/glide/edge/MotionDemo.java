@@ -23,7 +23,7 @@ final class MotionDemo {
 
     MotionDemo(SettingsPage ui) {
         this.ui=ui;
-        look=new Look(ui.prefs);
+        look=new Look(ui.prefs,ui.day);
         right=ui.prefs.getBoolean(EdgeService.RIGHT,true);
         dialog=new Dialog(ui);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);

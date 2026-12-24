@@ -8,7 +8,7 @@ import static dev.glide.edge.Look.*;
 
 final class IllustratedRail extends Illustration {
     private final boolean light;
-    private final int color, track, ink;
+    private final int color, track, ink, detail;
     private final Path clip=new Path();
 
     IllustratedRail(Look look,boolean light) {
@@ -17,6 +17,7 @@ final class IllustratedRail extends Illustration {
         color=look.color(light);
         track=look.track(0xff192838);
         ink=Look.contrast(track);
+        detail=ink==INK?0x69405472:GLASS;
     }
 
     void draw(Canvas c,float h,float value,float kick,boolean pressed) {
@@ -84,7 +85,7 @@ final class IllustratedRail extends Illustration {
     }
 
     private void jelly(Canvas c,float y,float b,float k) {
-        for(int i=0;i<7;i++) arc(c,i%2==0?10:44,14+i*b/7,2,2,0,360,1,GLASS);
+        for(int i=0;i<7;i++) arc(c,i%2==0?10:44,14+i*b/7,2,2,0,360,1,detail);
         for(int strand=-1;strand<=1;strand++) {
             float last=27+strand*9;
             for(float row=y;row<b+18;row+=3) {
@@ -96,7 +97,7 @@ final class IllustratedRail extends Illustration {
         oval(c,27,y-3,18+k,14,color);
         for(int i=0;i<4;i++) dot(c,13.5f+i*9,y+5,4.7f,color);
         arc(c,27,y-3,13,10,207,54,2.5f,GLASS);
-        face(c,27,y-3,6,NIGHT);
+        face(c,27,y-3,6,Look.contrast(color));
     }
 
     private void saber(Canvas c,float y,float b,boolean pressed) {
@@ -166,7 +167,7 @@ final class IllustratedRail extends Illustration {
     }
 
     private void lantern(Canvas c,float y,float b,float k) {
-        line(c,27,6,27,b+18,1.5f,GLASS);
+        line(c,27,6,27,b+18,1.5f,detail);
         for(float row=b+14;row>y+14;row-=9) dot(c,27,row,2,color);
         c.save();
         c.rotate(8*k,27,y-18);
@@ -204,8 +205,8 @@ final class IllustratedRail extends Illustration {
                 line(c,x+dx,row+4,x,row+8,2.5f,color);
             }
         }
-        line(c,9,y+4,46,y-7,3,PAPER);
-        line(c,9,y+1,44,y-13,3,PAPER);
+        line(c,9,y+4,46,y-7,3,ink==INK?0xff935039:PAPER);
+        line(c,9,y+1,44,y-13,3,ink==INK?0xff935039:PAPER);
         oval(c,27,b+3,20,6,GOLD);
         dot(c,35,b,7,PAPER);
         dot(c,35,b,4,0xffff9f24);
@@ -234,7 +235,7 @@ final class IllustratedRail extends Illustration {
     private void trombone(Canvas c,float height,float value,float kick) {
         float travel=(height-76)*.46f;
         float bell=31+(height-76)*.33f;
-        int shadow=0xffb16a26, silver=0xffc6d5df;
+        int shadow=0xffb16a26, silver=ink==INK?0xff5d7183:0xffc6d5df;
         // Mouthpiece, fixed inner slide, rear tuning crook and bell section.
         for(int x=9;x<=25;x+=16) {
             line(c,x,18,x,36+travel,2.8f,silver);
@@ -312,7 +313,7 @@ final class IllustratedRail extends Illustration {
             if(i==1) c.scale(-1,1,27,y);
             line(c,12,16,19,y-5-6*k,3,GOLD);
             dot(c,19,y-5-6*k,3,PAPER);
-            line(c,21,y+15,11,b+18,3,GLASS);
+            line(c,21,y+15,11,b+18,3,detail);
             c.restore();
         }
         box(c,7,y,47,y+14,3,color);
@@ -352,7 +353,7 @@ final class IllustratedRail extends Illustration {
     }
 
     private void compass(Canvas c,float y,float b,float v,float k) {
-        for(float i=12;i<b+19;i+=7) dot(c,27+9*(float)Math.sin(i*.09),i,1.7f,i>=y?color:GLASS);
+        for(float i=12;i<b+19;i+=7) dot(c,27+9*(float)Math.sin(i*.09),i,1.7f,i>=y?color:detail);
         dot(c,27,y,20,GOLD);
         dot(c,27,y,18,NIGHT);
         for(int i=0;i<12;i++) {
@@ -409,9 +410,9 @@ final class IllustratedRail extends Illustration {
         for(int i=0;i<4;i++) {
             float x=9+i*12, dx=i<2?5:-5;
             float t=10+i%2*12;
-            line(c,x,t,x,t+12,2,GLASS);
-            line(c,x,t+12,x+dx,t+20,2,GLASS);
-            line(c,x+dx,t+20,x+dx,b+14,2,GLASS);
+            line(c,x,t,x,t+12,2,detail);
+            line(c,x,t+12,x+dx,t+20,2,detail);
+            line(c,x+dx,t+20,x+dx,b+14,2,detail);
             line(c,x+dx,y,x+dx,b+14,2,color);
             dot(c,x,t,3,ink);
             dot(c,x+dx,b+14,3,color);
@@ -485,7 +486,7 @@ final class IllustratedRail extends Illustration {
     }
 
     private void lava(Canvas c,float y,float b,float k) {
-        shape(c,GLASS,15,14,39,14,49,b+5,5,b+5);
+        shape(c,detail,15,14,39,14,49,b+5,5,b+5);
         shape(c,ink,18,5,36,5,39,15,15,15);
         shape(c,ink,6,b+5,48,b+5,40,b+11,45,b+19,9,b+19,14,b+11);
         for(int i=1;i<=4;i++) {

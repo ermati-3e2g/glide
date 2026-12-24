@@ -2,7 +2,13 @@
 
 Change the volume or dim the screen without leaving the app you’re using. Glide sits on either edge of your screen. Swipe the handle for a quick adjustment, or tap to open a panel you can make your own.
 
-**[Download Glide 1.9 for Android](https://github.com/ermati-3e2g/glide/releases/download/v1.9/Glide-release.apk)** · [Release notes](https://github.com/ermati-3e2g/glide/releases/tag/v1.9) · Android 13 and up
+**[Download Glide 1.10 for Android](https://github.com/ermati-3e2g/glide/releases/download/v1.10/Glide-release.apk)** · [Release notes](https://github.com/ermati-3e2g/glide/releases/tag/v1.10) · Android 13 and up
+
+## Light by day, dark by night
+
+On Glide’s home screen, choose **Dark**, **Light**, or **Follow system**. Every look has a light and dark version. The gallery, preview and floating controls change together. Colors you picked yourself keep their exact shade.
+
+![Mixtape, Moon jelly and Lounge in light and dark mode, with media buttons at 85%, 110% and 135%.](docs/images/themes.png)
 
 ## Pick a look
 
@@ -62,6 +68,10 @@ Want more room for swipes? Choose **Customize → Size → Long**. **Gestures �
 
 Enable playback or mute under **Panel controls** on the home screen. Then open **Customize → Colors → Media button styles**. All 12 designs work with your chosen button color. Try **Record** with Side A, **Pixel** with Extra life, or **Flower** with Wildflower.
 
+Adjust **Customize → Size → Media button size** from 70% to 145% independently of the panel. Smaller buttons keep a generous tap area. With four buttons, Glide uses two rows. On short screens it can move playback controls beside the sliders to give you room to drag.
+
+Turn on **Haptic feedback** on the home screen for gentle taps when you adjust levels or press media buttons. It starts off and follows Android’s touch feedback setting.
+
 ![Media button examples for Round, Square, Icons, Keycap, Record, Marquee, Pixel, Hex, Glass, Dial, Flower and Ticket.](docs/images/buttons.png)
 
 ## On tablets
@@ -78,7 +88,7 @@ Choose **Presets → Save current setup** and give your design a name. To save c
 
 - **Share** sends one design to another app. Use **Manage → Export to file** to save it as a JSON file.
 - **Export all** backs up your saved presets to `Glide-backup.json`. Keep a copy outside Glide before reinstalling.
-- **Import** lets you review a file before adding it. Tap **Apply** on the design you want. Use Glide 1.9 or later for the newest cases and media buttons.
+- **Import** lets you review a file before adding it. Tap **Apply** on the design you want. Use Glide 1.10 or later for theme, button size and haptic preferences.
 
 Presets include the colors a design uses, opacity, gestures, controls and positions. The rest of your swatches, live levels, permissions and startup preferences stay on your device. Glide skips identical copies and numbers different designs that share a name.
 
@@ -103,7 +113,7 @@ For a personal signed build on Windows, first build the debug APK to populate th
 
 Updates require the same signing key as the installed copy. The script keeps signing files in `%USERPROFILE%\.android\GlideRelease`. Windows protects the password for the current account and machine. Back up the key and password securely before changing computers.
 
-Glide 1.9 was checked on a Pixel 7 and a Galaxy tablet. A separate Android preview rendered 3,276 layouts across all 39 sliders and 42 cases at two sizes. It also checked the trombone slide, case motion and preset export and import for all 12 media button styles.
+Glide 1.10 was checked on a Pixel 7 and a Galaxy tablet. A separate Android preview rendered 3,276 layouts across all 39 sliders and 42 cases at two sizes. Another 720 layout checks covered screen height, button size and placement. The preview also checked theme selection, the trombone slide, case motion and preset export and import.
 
 For hands-on checks, use **Try fullscreen and rotation** and **Show gesture demo**. The fullscreen panel changes actual levels. The demo uses simulated input.
 

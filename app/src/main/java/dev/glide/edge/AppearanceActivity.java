@@ -131,7 +131,7 @@ public final class AppearanceActivity extends SettingsPage {
     }
 
     private void showPage(boolean play) {
-        Look look=new Look(prefs);
+        Look look=new Look(prefs,day);
         int accent=accent(look.color(false));
         done.setTextColor(accent);
         highlight(tabs,page,accent);
@@ -165,7 +165,7 @@ public final class AppearanceActivity extends SettingsPage {
         TextView reset=action("Restore original look");
         reset.setOnClickListener(v->{
             prefs.edit().putInt(STYLE,MINIMAL).remove(PALETTE).remove(SIZE).remove(SCALE)
-                    .remove(BACK).remove(KEY).remove(BUTTON).remove(LENGTH).remove(NUMBERS).remove(CASE).remove(PAINT)
+                    .remove(KEY_SCALE).remove(BACK).remove(KEY).remove(BUTTON).remove(LENGTH).remove(NUMBERS).remove(CASE).remove(PAINT)
                     .remove(VOLUME_INK).remove(LIGHT_INK).remove(RAIL_ALPHA).remove(ALPHA).remove(SHELL).apply();
             showPage(false);
         });
@@ -228,7 +228,7 @@ public final class AppearanceActivity extends SettingsPage {
                 add(row,8);
             }
             Design design=DESIGNS[i];
-            Look look=new Look(prefs,design);
+            Look look=new Look(prefs,day,design);
             boolean active=design.matches(selected);
             int accent=accent(look.color(false));
             LinearLayout tile=stack(false);
@@ -277,7 +277,7 @@ public final class AppearanceActivity extends SettingsPage {
             if(cell%cols==0) { row=stack(true); add(row,6); }
             final int index=i;
             boolean active=styles?look.style==i:!look.customPalette() && look.palette==i;
-            int accent=accent(styles?look.color(false):VOLUME[i]);
+            int accent=accent(styles?look.color(false):look.paletteColor(i,false));
             LinearLayout item=stack(false);
             item.setPadding(0,d(9),0,d(8));
             item.setGravity(Gravity.CENTER);
@@ -294,7 +294,7 @@ public final class AppearanceActivity extends SettingsPage {
             });
             View art=new View(this) {
                 private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-                private final Look detail=styles?new Look(prefs,index):null;
+                private final Look detail=styles?new Look(prefs,day,index):null;
                 private final Meter left=styles?new Meter(true,detail):null;
                 private final Meter right=styles?new Meter(false,detail):null;
                 @Override protected void onDraw(Canvas c) {
@@ -306,9 +306,9 @@ public final class AppearanceActivity extends SettingsPage {
                         c.translate(w+d(4),0);
                         right.draw(c,w,getHeight(),.7f,1,false);
                     } else {
-                        paint.setColor(VOLUME[index]);
+                        paint.setColor(look.paletteColor(index,false));
                         c.drawCircle(r,r,r,paint);
-                        paint.setColor(LIGHT[index]);
+                        paint.setColor(look.paletteColor(index,true));
                         c.drawCircle(getWidth()-r,r,r,paint);
                     }
                 }
@@ -343,6 +343,7 @@ public final class AppearanceActivity extends SettingsPage {
     }
 
     private void paints(String name,String setting,int selected,int color,int accent) {
+        Look swatches=new Look(prefs,day);
         LinearLayout title=stack(true);
         title.addView(label(name,15,WHITE,true),weight());
         TextView custom=pick(name,setting,color);
@@ -363,9 +364,9 @@ public final class AppearanceActivity extends SettingsPage {
                     p.setColor(index==selected?accent:TRACK);
                     c.drawCircle(x,y,r,p);
                     p.setColor(INK); c.drawCircle(x,y,r-d(2),p);
-                    p.setColor(TINTS[index]); c.drawCircle(x,y,r-d(3),p);
+                    p.setColor(swatches.paintSample(setting,index)); c.drawCircle(x,y,r-d(3),p);
                     if(index==0) {
-                        p.setColor(Art.WHITE); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(d(12));
+                        p.setColor(Look.contrast(swatches.paintSample(setting,0))); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(d(12));
                         c.drawText("A",x,y+d(4),p);
                     }
                 }
@@ -419,9 +420,9 @@ public final class AppearanceActivity extends SettingsPage {
         paints("Case color",PAINT,look.tint,look.caseColor(),accent);
         finish.setOnClickListener(v->options.smoothScrollTo(0,body.getChildAt(firstSetting).getTop()));
         add(percentBar("Panel opacity",15,100,prefs.getInt(ALPHA,100),accent,
-                n->{prefs.edit().putInt(ALPHA,n).apply(); render(new Look(prefs),false);}),6);
+                n->{prefs.edit().putInt(ALPHA,n).apply(); render(new Look(prefs,day),false);}),6);
         add(percentBar("Case opacity",0,100,prefs.getInt(SHELL,100),accent,
-                n->{prefs.edit().putInt(SHELL,n).apply(); render(new Look(prefs),false);}),0);
+                n->{prefs.edit().putInt(SHELL,n).apply(); render(new Look(prefs,day),false);}),0);
         add(percentBar("Slider opacity",10,100,prefs.getInt(RAIL_ALPHA,100),accent,
                 n->{
                     prefs.edit().putInt(RAIL_ALPHA,n).apply();
@@ -463,7 +464,7 @@ public final class AppearanceActivity extends SettingsPage {
                     if (!user) return;
                     amount.setText(getString(R.string.percentage,value));
                     prefs.edit().putInt(SCALE,value).apply();
-                    render(new Look(prefs),false);
+                    render(new Look(prefs,day),false);
                 }
             });
             custom.addView(scale,weight());
@@ -474,6 +475,12 @@ public final class AppearanceActivity extends SettingsPage {
             highlight(sizes,look.size,accent);
             add(sizes,6);
         }
+        add(percentBar("Media button size",MIN_BUTTON,MAX_BUTTON,look.keyPercent,accent,n->{
+            prefs.edit().putInt(KEY_SCALE,n).apply();
+            render(new Look(prefs,day),false);
+        }),14);
+        if(look.buttons()==0)
+            add(label("Enable mute or playback in Panel controls to see the buttons.",13,SOFT,false),0);
         add(label("Handle length",17,WHITE,true),16);
         lengths=choices(LENGTH,new String[]{"Short","Medium","Long"});
         highlight(lengths,look.length,accent);

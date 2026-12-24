@@ -1,9 +1,21 @@
 package dev.glide.edge;
 
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 
 final class Look {
     static final String DAY="day", BACK="railPaint", KEY="keyPaint", BUTTON="buttonShape";
+    static final String FOLLOW_SYSTEM="followSystem";
+    static final String HAPTICS="haptics", KEY_SCALE="buttonScale";
+    static final int MIN_BUTTON=70, MAX_BUTTON=145;
+    final int keyPercent;
+    final boolean haptics;
+
+    // Keep the original day flag for existing installations and saved presets.
+    static boolean isDay(SharedPreferences prefs,Configuration config) {
+        return prefs.getBoolean(FOLLOW_SYSTEM,false)
+                ? !config.isNightModeActive() : prefs.getBoolean(DAY,false);
+    }
     static final String VOLUME_INK="volumeColor", LIGHT_INK="lightColor", RAIL_ALPHA="sliderOpacity";
     final int volumeInk, lightInk;
     final float sliderOpacity;
@@ -62,6 +74,20 @@ final class Look {
             0xff461b41,0xff3d4327,0xff482870,0xff0c3245,0xff15104c,0xff0b342d,0xff682947,0xff23365d};
     static final int[] HORIZON={0xff7397a5,0xffb27293,0xff348ca1,0xff8167a6,0xff448963,0xffba9046,0xff718fc3,0xffc35347,0xff7e9a63,0xffae6cba,0xff778896,0xff409b9c,
             0xffe65d61,0xffc29040,0xffb884c1,0xff238992,0xff8644bc,0xff349378,0xffdc7a93,0xff7eabd2};
+    // Deep accents on porcelain surfaces keep the hue pairs distinct in daylight.
+    static final int[] DAY_VOLUME={
+            0xff00796a,0xffb33067,0xff096da5,0xff7451ad,0xff2b7a27,0xff718000,
+            0xff006d80,0xffbb3531,0xff547320,0xffa52486,0xff334657,0xff007763,
+            0xffb52361,0xffa96603,0xff7843ac,0xff007571,0xff006c99,0xff007448,
+            0xffb13256,0xff19658a};
+    static final int[] DAY_LIGHT={
+            0xffb54e18,0xff985708,0xff13784f,0xffb9492d,0xffa84b04,0xffb4450f,
+            0xff5752b0,0xff8d6400,0xffa35320,0xff00728b,0xff667581,0xffba3159,
+            0xffb04600,0xff773c32,0xffad4b1a,0xffb7431c,0xffaa2679,0xff995905,
+            0xff587321,0xff58569e};
+    static final int[] DAY_CASE={
+            0xffeef3f8,0xffcbd5e4,0xffe4d6ee,0xffc1ddf1,0xffbde1d4,0xffedc8b9,0xfff3d3bd,0xfffff4df,
+            0xffc3d3fd,0xffffd4df,0xffd5e4bc,0xffffe09e,0xffb8e1df,0xffd7cbfa,0xffffc4cb,0xffd5d8dd};
     static final int[] HANDLE={52,72,96};
     private static final int[] WIDTH={48,54,63};
     private static final int[] SPAN={138,171,206};
@@ -120,19 +146,21 @@ final class Look {
             new Design("After hours",PULSE,16,CABINET,13,1),
             new Design("Grand hotel",PRISM,17,DECO,1,12)
     };
-    Look(SharedPreferences prefs) { this(prefs,prefs.getInt(STYLE,RIPPLE)); }
-    Look(SharedPreferences prefs,int style) {
-        this(prefs,style,null);
+    Look(SharedPreferences prefs,boolean day) { this(prefs,day,prefs.getInt(STYLE,RIPPLE)); }
+    Look(SharedPreferences prefs,boolean day,int style) {
+        this(prefs,day,style,null);
     }
-    Look(SharedPreferences prefs,Design design) {
-        this(prefs,design.style,design);
+    Look(SharedPreferences prefs,boolean day,Design design) {
+        this(prefs,day,design.style,design);
     }
-    private Look(SharedPreferences prefs,int style,Design design) {
+    private Look(SharedPreferences prefs,boolean day,int style,Design design) {
         this.style=style;
-        day=prefs.getBoolean(DAY,false);
+        this.day=day;
         back=design==null?prefs.getInt(BACK,0):design.track;
         key=prefs.getInt(KEY,0);
         button=prefs.getInt(BUTTON,0);
+        keyPercent=Math.max(MIN_BUTTON,Math.min(MAX_BUTTON,prefs.getInt(KEY_SCALE,100)));
+        haptics=prefs.getBoolean(HAPTICS,false);
         palette=design==null?prefs.getInt(PALETTE,0):design.palette;
         volumeInk=design==null?prefs.getInt(VOLUME_INK,0):0;
         lightInk=design==null?prefs.getInt(LIGHT_INK,0):0;
@@ -160,7 +188,10 @@ final class Look {
     boolean customPalette() { return volumeInk!=0 || lightInk!=0; }
     int color(boolean light) {
         int custom=light?lightInk:volumeInk;
-        return custom!=0?custom:light?LIGHT[palette]:VOLUME[palette];
+        return custom!=0?custom:paletteColor(palette,light);
+    }
+    int paletteColor(int index,boolean light) {
+        return day?(light?DAY_LIGHT:DAY_VOLUME)[index]:(light?LIGHT:VOLUME)[index];
     }
     int panelHeight() { return Math.round(((size==CUSTOM?171:SPAN[size])+21+(numbers?30:0))*scale); }
     int railWidth() { return size==CUSTOM?Math.round(54*scale):WIDTH[size]; }
@@ -168,14 +199,22 @@ final class Look {
     boolean angular() { return style==DECK||style==PIXEL||style==TAPE; }
     boolean dual() { return audio&&display; }
     // Built-in paints use small indices. Opaque ARGB values are negative and portable across devices.
-    static int paintColor(int paint) { return paint<0?paint:TINTS[paint]; }
+    int paintColor(int paint) { return paint<0?paint:(day?DAY_CASE:TINTS)[paint]; }
+    int paintSample(String setting,int index) {
+        if(index<0 || !day || KEY.equals(setting)) return index<0?index:TINTS[index];
+        return BACK.equals(setting)?dayTrack(index):DAY_CASE[index];
+    }
+    private static int dayTrack(int paint) {
+        return androidx.core.graphics.ColorUtils.blendARGB(DAY_CASE[paint],0xffffffff,.73f);
+    }
     int caseColor() { return tint!=0?paintColor(tint):day?0xffeef2f5:style==DECK?0xff1a2233:TINTS[0]; }
     int track(int fallback) {
-        if(back!=0) return paintColor(back);
-        return day?0xffd1dbe3:fallback;
+        if(back!=0) return paintSample(BACK,back);
+        return day?dayTrack(0):fallback;
     }
     int keyColor() {
-        if(key!=0) return paintColor(key);
+        if(key!=0) return key<0?key:TINTS[key];
+        if(day) return 0xfff9fbff;
         return android.graphics.Color.luminance(caseColor())>.36?0xffc6d1dc:0xff303e4c;
     }
     static int contrast(int color) { return android.graphics.Color.luminance(color)>.36?Art.INK:Art.WHITE; }

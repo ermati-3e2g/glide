@@ -38,7 +38,7 @@ final class Housing {
         if(w!=width||h!=height) {
             w=width; h=height;
             finish=new LinearGradient(0,0,w,h,new int[]{ColorUtils.mix(color,WHITE,.20f),color,
-                    ColorUtils.mix(color,Color.BLACK,.33f)},new float[]{0,.4f,1},Shader.TileMode.CLAMP);
+                    ColorUtils.mix(color,Color.BLACK,look.day && look.tint>=0?.10f:.33f)},new float[]{0,.4f,1},Shader.TileMode.CLAMP);
         }
         int layer=c.saveLayerAlpha(0,0,w,h,Math.round(255*look.shellOpacity));
         outline.rewind();

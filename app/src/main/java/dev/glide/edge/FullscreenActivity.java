@@ -15,7 +15,7 @@ public final class FullscreenActivity extends SettingsPage {
         FrameLayout sample=new FrameLayout(this);
         Landscape night=new Landscape(this);
         night.setClipToOutline(false);
-        night.apply(new Look(prefs),prefs.getBoolean(EdgeService.RIGHT,true),false);
+        night.apply(new Look(prefs,day),prefs.getBoolean(EdgeService.RIGHT,true),false);
         sample.addView(night,MATCH_PARENT,MATCH_PARENT);
         LinearLayout controls=stack(false);
         controls.setGravity(Gravity.CENTER);

@@ -156,14 +156,30 @@ public final class MainActivity extends SettingsPage {
         LinearLayout settings=stack(false);
         settings.setBackground(round(this,SURFACE,22));
         settings.setPadding(d(17),d(5),d(16),d(5));
-        Switch theme=new Switch(this);
-        theme.setText(R.string.light_theme);
-        theme.setTextColor(WHITE);
-        theme.setTextSize(16);
-        theme.setMinHeight(d(50)); theme.setSwitchMinWidth(d(54));
-        theme.setChecked(day);
-        theme.setOnClickListener(v->{prefs.edit().putBoolean(Look.DAY,theme.isChecked()).apply(); recreate();});
+        boolean follows=prefs.getBoolean(Look.FOLLOW_SYSTEM,false);
+        TextView theme=label(follows?"Theme  ·  "+getString(day?R.string.theme_light:R.string.theme_dark):"Theme",16,WHITE,true);
+        theme.setPadding(d(3),d(10),0,d(10));
         settings.addView(theme);
+        settings.addView(choices(Look.FOLLOW_SYSTEM,new String[]{getString(R.string.theme_dark),
+                getString(R.string.theme_light),getString(R.string.theme_follow)},follows?2:day?1:0));
+        TextView hintTheme=label("Built-in colors adapt to the theme. Custom colors stay the same.",13,SOFT,false);
+        hintTheme.setPadding(d(3),d(8),d(3),0);
+        settings.addView(hintTheme);
+        Switch feedback=new Switch(this);
+        feedback.setText(R.string.haptics);
+        feedback.setTextColor(WHITE);
+        feedback.setTextSize(16);
+        feedback.setMinHeight(d(50));
+        feedback.setChecked(prefs.getBoolean(Look.HAPTICS,false));
+        feedback.setOnClickListener(v->{
+            prefs.edit().putBoolean(Look.HAPTICS,feedback.isChecked()).apply();
+            if(feedback.isChecked()) feedback.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+            renderPreview();
+        });
+        settings.addView(feedback);
+        TextView feedbackHint=label("Light taps on sliders and media buttons follow Android’s touch feedback setting.",13,SOFT,false);
+        feedbackHint.setPadding(d(3),0,d(3),d(8));
+        settings.addView(feedbackHint);
         var device=getSharedPreferences(Startup.STORE,MODE_PRIVATE);
         Switch boot=new Switch(this);
         boot.setText(R.string.boot);
@@ -260,14 +276,17 @@ public final class MainActivity extends SettingsPage {
     }
 
     private void renderPreview() {
-        Look look=new Look(prefs);
+        Look look=new Look(prefs,day);
         boolean right=prefs.getBoolean(RIGHT,true);
         scene.apply(look,right,false);
         if(panel!=null) preview.removeView(panel.view);
         panel=new Panel(this,levels,look,right,Integer.MAX_VALUE);
         panel.view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        float factor=expandedWidth()?Math.min(1.2f,Math.min((float)d(336)/panel.height,(float)d(330)/panel.width))
-                :Math.min(1f,Math.min((float)d(194)/panel.height,(float)d(235)/panel.width));
+        int previewHeight=expandedWidth()?d(368):Math.max(d(216),Math.min(panel.height+d(22),d(306)));
+        preview.getLayoutParams().height=previewHeight;
+        preview.requestLayout();
+        float factor=Math.min(expandedWidth()?1.2f:1f,Math.min((previewHeight-d(22))/(float)panel.height,
+                (float)d(expandedWidth()?330:255)/panel.width));
         panel.view.setScaleX(factor); panel.view.setScaleY(factor);
         panel.view.setPivotX(right?panel.width:0);
         panel.view.setPivotY(panel.height/2f);
@@ -284,7 +303,7 @@ public final class MainActivity extends SettingsPage {
         boolean on=EdgeService.active() && allowed;
         accessGroup.setVisibility(allowed && light ? View.GONE : View.VISIBLE);
         toggle.setChecked(on);
-        Look look=new Look(prefs);
+        Look look=new Look(prefs,day);
         gestureHelp.setText(getString(R.string.swipe_hint,Look.SWIPES[look.upper],Look.SWIPES[look.lower]));
         int opacity=prefs.getInt(OPACITY,40);
         handleOpacity.setProgress(opacity);
@@ -356,13 +375,23 @@ public final class MainActivity extends SettingsPage {
             option.setGravity(Gravity.CENTER);
             option.setMinHeight(d(48));
             option.setOnClickListener(v->{
-                if (key.equals(RIGHT)) {
+                if (key.equals(Look.FOLLOW_SYSTEM)) {
+                    if(selected==index) return;
+                    var change=prefs.edit();
+                    if(selected==2) change.putBoolean(Look.FOLLOW_SYSTEM,true);
+                    else change.remove(Look.FOLLOW_SYSTEM).putBoolean(Look.DAY,selected==1);
+                    change.apply();
+                    recreate();
+                    return;
+                } else if (key.equals(RIGHT)) {
                     prefs.edit().putBoolean(RIGHT,selected==1).apply();
                     renderPreview();
                 } else prefs.edit().putInt(TIME,new int[]{2,3,5}[selected]).apply();
                 highlight(row,selected);
             });
-            row.addView(option,weight());
+            var slot=weight();
+            if(key.equals(Look.FOLLOW_SYSTEM) && i==2) slot.weight=1.65f;
+            row.addView(option,slot);
         }
         highlight(row,index);
         return row;

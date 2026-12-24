@@ -35,7 +35,7 @@ public final class InteractionActivity extends SettingsPage {
     }
 
     private void render() {
-        Look look=new Look(prefs);
+        Look look=new Look(prefs,day);
         horizontal=vertical=null;
         accent=accent(look.color(false));
         body.removeAllViews();
@@ -132,6 +132,10 @@ public final class InteractionActivity extends SettingsPage {
             add(label("Keeps the panel visible through outside taps and the idle timeout. It closes on rotation or screen lock.",13,SOFT,false),0);
         }
         section("Screen position");
+        var screen=getWindowManager().getCurrentWindowMetrics().getBounds();
+        int shortEdge=Math.min(screen.width(),screen.height());
+        int longEdge=Math.max(screen.width(),screen.height());
+        PanelLayout layout=new PanelLayout(this,look,(wide?shortEdge:longEdge)-d(64),(wide?longEdge:shortEdge)-d(16));
         map=new View(this) {
             private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
             @Override protected void onDraw(Canvas c) {
@@ -144,11 +148,9 @@ public final class InteractionActivity extends SettingsPage {
                 float x=(getWidth()-w)/2f,y=(getHeight()-h)/2f;
                 p.setColor(TRACK); c.drawRoundRect(x,y,x+w,y+h,d(14),d(14),p);
                 p.setColor(SURFACE); c.drawRoundRect(x+d(2),y+d(2),x+w-d(2),y+h-d(2),d(12),d(12),p);
-                float unit=Math.min(w,h)*getResources().getDisplayMetrics().density/shorter;
-                float pw=Math.min(w-d(8),unit*(Math.max((look.dual()?2:1)*Math.max(48,look.railWidth())+(look.dual()?10:0),
-                        look.buttons()*Math.max(48,46*look.scale))+24*look.scale));
-                float ph=Math.min(h-d(8),unit*(look.panelHeight()+(look.device()?56*look.scale:0)
-                        +(look.buttons()>0?Math.max(48,46*look.scale):0)+(look.placement==FLOAT?36:0)));
+                float unit=Math.min(w,h)/shorter;
+                float pw=Math.min(w-d(8),unit*layout.width);
+                float ph=Math.min(h-d(8),unit*layout.height);
                 float left=x+d(4)+(w-pw-d(8))*axisValue(true)/100f;
                 float top=y+d(4)+(h-ph-d(8))*axisValue(false)/100f;
                 p.setColor(accent);

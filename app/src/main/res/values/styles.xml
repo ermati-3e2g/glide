@@ -1,6 +1,9 @@
 <resources>
+    <string name="haptics">Haptic feedback</string>
     <string name="live_levels">Volume %1$d%%\u2003·\u2003Brightness %2$d%%</string>
-    <string name="light_theme">Light mode</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_follow">Follow system</string>
     <string name="boot">Start after restart</string>
     <style name="Day" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">#F2F5F7</item>

@@ -18,7 +18,8 @@ final class Panel {
     private final Rail.Source source;
     private final Look look;
     private final Context context;
-    private LinearLayout buttons;
+    private GridLayout buttons;
+    private final PanelLayout layout;
     private int previousVolume;
     private final boolean live;
     private long lastChange;
@@ -38,7 +39,13 @@ final class Panel {
         this.source=source;
         this.look=look;
         live=source instanceof Levels;
-        float unit=context.getResources().getDisplayMetrics().density*look.scale;
+        WindowMetrics metrics=context.getSystemService(WindowManager.class).getCurrentWindowMetrics();
+        Insets insets=metrics.getWindowInsets().getInsetsIgnoringVisibility(
+                WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
+        int maxHeight=metrics.getBounds().height()-insets.top-insets.bottom-dp(context,12);
+        int maxWidth=metrics.getBounds().width()-insets.left-insets.right-dp(context,16);
+        layout=new PanelLayout(context,look,Math.min(available,maxHeight),maxWidth);
+        float unit=context.getResources().getDisplayMetrics().density*layout.decorationScale;
         view=new LinearLayout(context) {
             private final Housing housing=new Housing(look);
             @Override protected void onDraw(Canvas c) {
@@ -57,16 +64,10 @@ final class Panel {
         view.setOrientation(LinearLayout.VERTICAL);
         view.setGravity(Gravity.CENTER_HORIZONTAL);
         view.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        int pad=dp(context,12*look.scale),gap=dp(context,10*look.scale);
-        int rail=dp(context,Math.max(48,look.railWidth()));
-        int controls=look.buttons(),buttonSize=dp(context,Math.max(48,46*look.scale));
-        int railsWidth=look.dual()?rail*2+gap:rail;
-        width=pad*2+Math.max(railsWidth,controls*buttonSize);
-        int head=look.device()?Math.round(29*unit):look.shell==1?Math.round(10*unit):0;
-        int foot=look.device()?Math.round((look.shell==3?22:30)*unit):0;
-        int gripHeight=look.placement==Look.FLOAT?dp(context,36):0;
-        height=Math.min(dp(context,look.panelHeight())+(controls>0?buttonSize:0)+head+foot+gripHeight,available);
-        view.setPadding(pad,dp(context,9*look.scale)+head,pad,pad+foot);
+        int rail=layout.rail,gap=layout.gap,gripHeight=layout.grip;
+        width=layout.width;
+        height=layout.height;
+        view.setPadding(layout.pad,dp(context,9*layout.decorationScale)+layout.head,layout.pad,layout.pad+layout.foot);
         if(gripHeight>0) {
             grip=new View(context) {
                 private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -82,8 +83,13 @@ final class Panel {
             grip.setContentDescription("Drag to reposition or tap to close");
             view.addView(grip,MATCH_PARENT,gripHeight);
         } else grip=null;
+        LinearLayout content=new LinearLayout(context);
+        content.setOrientation(layout.side?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);
+        content.setGravity(Gravity.CENTER);
+        view.addView(content,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
         LinearLayout tracks=new LinearLayout(context);
-        view.addView(tracks,new LinearLayout.LayoutParams(railsWidth,0,1));
+        content.addView(tracks,layout.side?new LinearLayout.LayoutParams(layout.tracks,MATCH_PARENT)
+                :new LinearLayout.LayoutParams(layout.tracks,0,1));
         volume=look.audio?new Rail(context,source,false,look):null;
         light=look.display?new Rail(context,source,true,look):null;
         if(volume!=null) volume.onChange=this::animateCase;
@@ -94,9 +100,14 @@ final class Panel {
             tracks.addView(right?light:volume,inner);
             tracks.addView(right?volume:light,rail,MATCH_PARENT);
         } else tracks.addView(look.audio?volume:light,rail,MATCH_PARENT);
-        if(controls>0) {
-            buttons=new LinearLayout(context);
-            view.addView(buttons,MATCH_PARENT,buttonSize);
+        if(look.buttons()>0) {
+            buttons=new GridLayout(context);
+            buttons.setColumnCount(layout.columns);
+            buttons.setRowCount(layout.rows);
+            var slot=new LinearLayout.LayoutParams(layout.columns*layout.cell,layout.rows*layout.cell);
+            if(layout.side) slot.leftMargin=layout.spacing;
+            else slot.topMargin=layout.spacing;
+            content.addView(buttons,slot);
             if(look.skip) button(KeyEvent.KEYCODE_MEDIA_PREVIOUS,"Previous track");
             if(look.play) button(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,"Play or pause");
             if(look.skip) button(KeyEvent.KEYCODE_MEDIA_NEXT,"Next track");
@@ -124,11 +135,13 @@ final class Panel {
         View button=new View(context) {
             private final MediaKey key=new MediaKey(look);
             @Override protected void onDraw(Canvas c) {
-                key.draw(c,getWidth(),getHeight(),look.button,code,isPressed(),isSelected());
+                c.translate((getWidth()-layout.icon)/2f,(getHeight()-layout.icon)/2f);
+                key.draw(c,layout.icon,layout.icon,look.button,code,isPressed(),isSelected());
             }
         };
         button.setContentDescription(description);
         button.setOnClickListener(v->{
+            if(look.haptics) v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
             if(live) send(code);
             else {
                 if(code==KeyEvent.KEYCODE_VOLUME_MUTE) {
@@ -140,7 +153,7 @@ final class Panel {
             }
             refresh();
         });
-        buttons.addView(button,new LinearLayout.LayoutParams(0,MATCH_PARENT,1));
+        buttons.addView(button,layout.cell,layout.cell);
         if(code==KeyEvent.KEYCODE_VOLUME_MUTE) refresh();
     }
 

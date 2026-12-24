@@ -113,6 +113,7 @@ final class EdgeHandle extends View {
         return true;
     }
 
+    private final TouchFeedback feedback=new TouchFeedback();
     private void adjust(float y) {
         boolean light=action==1;
         float distance=d(220)*100f/look.speed;
@@ -120,6 +121,7 @@ final class EdgeHandle extends View {
         int target=Math.max(0,Math.min(limit,raw));
         if(target!=last) {
             if(!levels.write(light,target)) { blocked=true; return; }
+            if(look.haptics) feedback.tick(this,light,target,limit);
             last=target;
         }
         if(raw!=target) { initial=target; origin=y; }

@@ -65,7 +65,7 @@ final class Meter {
             for(int i=0;i<3;i++) {
                 float x=(i-1)*(10+phase*7);
                 float lift=18+phase*(i==1?37:22);
-                p.setColor(h-r-lift*w/52f>y ? INK : color);
+                p.setColor(h-r-lift*w/52f>y ? Look.contrast(color) : color);
                 p.setAlpha((int)(205*pulse));
                 if (look.style==Look.PALS) {
                     float radius=(i==1?3.8f:2.6f)*pulse;
@@ -83,7 +83,7 @@ final class Meter {
         }
         drawSymbol(c,level,phase,pressed,Look.contrast(look.track(TRACK)));
         c.clipPath(water);
-        drawSymbol(c,level,phase,pressed,INK);
+        drawSymbol(c,level,phase,pressed,Look.contrast(color));
         c.restore();
     }
 

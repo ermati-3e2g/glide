@@ -73,8 +73,11 @@ final class Art {
         }
 
         private void updateSky(int h) {
+            int horizon=Look.HORIZON[look.palette];
             sky = new LinearGradient(0,0,0,Math.max(h,1),new int[]{
-                    Look.SKY[look.palette],Look.HORIZON[look.palette],look.color(true)},
+                    look.day?androidx.core.graphics.ColorUtils.blendARGB(horizon,0xffe0f3ff,.63f):Look.SKY[look.palette],
+                    look.day?androidx.core.graphics.ColorUtils.blendARGB(horizon,0xfffff2df,.72f):horizon,
+                    look.day?0xffffedca:look.color(true)},
                     new float[]{0,.56f,1},Shader.TileMode.CLAMP);
         }
 
@@ -97,18 +100,18 @@ final class Art {
             }
             p.setColor(0x24ffdda4);
             c.drawCircle(w*.31f,h*.49f,34*unit,p);
-            p.setColor(look.palette==0 ? 0xffffd4a0 : look.color(true));
+            p.setColor(look.day?0xffffefbf:look.palette==0 ? 0xffffd4a0 : look.color(true));
             c.drawCircle(w*.31f,h*.49f,25*unit,p);
-            if (look.palette==3) {
+            if (!look.day && look.palette==3) {
                 p.setShader(sky);
                 c.drawCircle(w*.31f+10*unit,h*.49f-8*unit,22*unit,p);
                 p.setShader(null);
             }
             c.scale(w/354,h/168);
-            hill(c,0xff557782,92, 64,28,108,151,191,83, 268,22,300,61,354,81);
-            hill(c,0xff345961,108, 61,71,86,129,162,101, 242,71,272,128,354,78);
-            hill(c,0xff23434c,90, 52,93,98,151,196,119, 260,98,308,100,354,111);
-            hill(c,0xff142c36,121, 93,169,152,141,222,133, 284,126,308,103,354,109);
+            hill(c,look.day?0xffb6d4ce:0xff557782,92, 64,28,108,151,191,83, 268,22,300,61,354,81);
+            hill(c,look.day?0xff91bcb8:0xff345961,108, 61,71,86,129,162,101, 242,71,272,128,354,78);
+            hill(c,look.day?0xff73a3a2:0xff23434c,90, 52,93,98,151,196,119, 260,98,308,100,354,111);
+            hill(c,look.day?0xff527e87:0xff142c36,121, 93,169,152,141,222,133, 284,126,308,103,354,109);
             c.restore();
             if (!miniature) return;
             c.save();

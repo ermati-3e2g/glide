@@ -79,9 +79,11 @@ final class Rail extends View {
             return false;
         }
         setValue(next);
+        if(look.haptics) feedback.tick(this,light,next,max);
         return true;
     }
 
+    private final TouchFeedback feedback=new TouchFeedback();
     void react() {
         if (look.style==Look.MINIMAL || !ValueAnimator.areAnimatorsEnabled()) return;
         if (reaction==null) {

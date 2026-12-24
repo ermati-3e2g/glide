@@ -18,14 +18,15 @@ abstract class SettingsPage extends Activity {
             MINT=Art.MINT, PEACH=Art.PEACH, TRACK=Art.TRACK;
     int accent(int base) {
         if(!day) return Color.luminance(base)<.24?MINT:base;
-        return Color.rgb(Color.red(base)*40/100,Color.green(base)*40/100,Color.blue(base)*40/100);
+        if(Color.luminance(base)<.18) return base;
+        return androidx.core.graphics.ColorUtils.blendARGB(base,Art.INK,.54f);
     }
     SharedPreferences prefs;
     LinearLayout body;
 
     @Override protected void onCreate(Bundle saved) {
         prefs=getSharedPreferences(EdgeService.PREFS,MODE_PRIVATE);
-        day=prefs.getBoolean(Look.DAY,false);
+        day=Look.isDay(prefs,getResources().getConfiguration());
         if(day) {
             setTheme(R.style.Day);
             INK=0xfff2f5f7; WHITE=0xff14202a; SURFACE=0xffffffff; SOFT=0xff485c68;
