@@ -92,7 +92,7 @@ public final class AppearanceActivity extends SettingsPage {
         info.setGravity(Gravity.CENTER);
         info.setPadding(0,d(7),0,d(10));
         stage.addView(info);
-        tabs=choices("tab",new String[]{"Styles","Colors","Size","Case"});
+        tabs=choices("tab",new String[]{"Styles","Colors","Size","Case","Looks"});
         settings.setPadding(0,wide?d(6):0,0,0);
         settings.addView(tabs);
         options=new ScrollView(this);
@@ -136,7 +136,8 @@ public final class AppearanceActivity extends SettingsPage {
             }
         }
         else if(page==2) sizeSettings(look);
-        else caseSettings(look);
+        else if(page==3) caseSettings(look);
+        else designs(look);
         TextView reset=action("Restore original look");
         reset.setOnClickListener(v->{
             prefs.edit().putInt(STYLE,MINIMAL).remove(PALETTE).remove(SIZE).remove(SCALE)
@@ -145,6 +146,53 @@ public final class AppearanceActivity extends SettingsPage {
         });
         add(reset,10);
         render(look,play);
+    }
+
+    private void designs(Look selected) {
+        add(label("Tap a look to apply its sliders, palette and case.",14,SOFT,false),6);
+        LinearLayout row=null;
+        for(int i=0;i<DESIGNS.length;i++) {
+            if(i%3==0) {
+                row=stack(true);
+                add(row,8);
+            }
+            Design design=DESIGNS[i];
+            Look look=new Look(prefs,design);
+            boolean active=design.matches(selected);
+            int accent=accent(look.color(false));
+            LinearLayout tile=stack(false);
+            tile.setGravity(Gravity.CENTER);
+            tile.setPadding(0,d(10),0,d(8));
+            tile.setSelected(active);
+            var card=round(this,active?(accent&0xffffff)|0x25000000:SURFACE,18);
+            if(active) card.setStroke(d(1.5f),accent);
+            tile.setBackground(card);
+            tile.addView(new View(this) {
+                private final Housing housing=new Housing(look);
+                private final Meter light=new Meter(true,look), volume=new Meter(false,look);
+                @Override protected void onDraw(Canvas canvas) {
+                    float unit=getWidth()/142f;
+                    canvas.scale(unit,unit);
+                    housing.draw(canvas,142,246,look.shell);
+                    canvas.translate(12,38);
+                    light.draw(canvas,54,166,.48f,1,false);
+                    canvas.translate(64,0);
+                    volume.draw(canvas,54,166,.73f,1,false);
+                }
+            },d(53),d(92));
+            TextView title=label(design.name(),13,active?accent:WHITE,true);
+            title.setGravity(Gravity.CENTER);
+            title.setPadding(0,d(6),0,0);
+            tile.addView(title);
+            tile.setContentDescription(design.name()+", "+STYLES[look.style]+", "+COLORS[look.palette]+", "+CASES[look.shell]);
+            tile.setOnClickListener(v->{
+                design.apply(prefs);
+                showPage(true);
+            });
+            var slot=weight();
+            slot.setMargins(d(3),0,d(3),0);
+            row.addView(tile,slot);
+        }
     }
 
     private void grid(Look look) {
@@ -203,8 +251,12 @@ public final class AppearanceActivity extends SettingsPage {
 
     private void paints(String name,String setting,int selected,int accent) {
         add(label(name+"  ·  "+PAINTS[selected],15,WHITE,true),12);
-        LinearLayout paintRow=stack(true);
+        LinearLayout paintRow=null;
         for(int i=0;i<PAINTS.length;i++) {
+            if(i%8==0) {
+                paintRow=stack(true);
+                add(paintRow,1);
+            }
             final int index=i;
             View chip=new View(this) {
                 private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -225,7 +277,6 @@ public final class AppearanceActivity extends SettingsPage {
             chip.setOnClickListener(v->{prefs.edit().putInt(setting,index).apply(); showPage(false);});
             paintRow.addView(chip,new LinearLayout.LayoutParams(0,d(48),1));
         }
-        add(paintRow,1);
     }
 
     private void caseSettings(Look look) {
@@ -249,7 +300,7 @@ public final class AppearanceActivity extends SettingsPage {
                     shell.draw(c,118,148,shape);
                     p.setColor(look.color(true));
                     c.drawRoundRect(19,43,54,105,12,12,p);
-                    p.setColor(accent);
+                    p.setColor(look.color(false));
                     c.drawRoundRect(64,43,99,105,12,12,p);
                 }
             };
@@ -338,7 +389,7 @@ public final class AppearanceActivity extends SettingsPage {
         row.setBackground(round(this,SURFACE,28));
         for (int i=0;i<names.length;i++) {
             final int index=i;
-            TextView button=label(names[i],15,WHITE,true);
+            TextView button=label(names[i],names.length>4?14:15,WHITE,true);
             button.setGravity(Gravity.CENTER);
             button.setMinHeight(d(48));
             button.setOnClickListener(v->{

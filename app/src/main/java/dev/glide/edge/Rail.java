@@ -125,6 +125,9 @@ final class Rail extends View {
             case Look.ORBIT -> 18*unit+t*(span-60*unit);
             case Look.TAPE -> 43*unit+t*(span-93*unit);
             case Look.MATERIAL -> 5*unit+t*(span-10*unit);
+            case Look.VINYL, Look.DAISY, Look.KOI -> 23*unit+t*(span-78*unit);
+            case Look.BOBA -> 20*unit+t*(span-57*unit);
+            case Look.PULSE, Look.PRISM -> 12*unit+t*(span-54*unit);
             default -> t*span;
         };
     }
