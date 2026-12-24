@@ -1,60 +1,75 @@
 # Glide
 
-Adjust the volume or dim the screen without leaving the app you’re using. Glide tucks into a slim handle on either edge of your screen. Tap it for the full panel, or swipe on the handle to make a quick change.
+Change the volume or dim the screen without leaving the app you’re using. Glide sits on either edge of your screen. Swipe the handle for a quick adjustment, or tap to open a panel you can make your own.
 
-**[Download Glide 1.6 for Android](https://github.com/ermati-3e2g/glide/releases/download/v1.6/Glide-release.apk)** · [Release notes](https://github.com/ermati-3e2g/glide/releases/tag/v1.6) · Android 13 and up
+**[Download Glide 1.8 for Android](https://github.com/ermati-3e2g/glide/releases/download/v1.8/Glide-release.apk)** · [Release notes](https://github.com/ermati-3e2g/glide/releases/tag/v1.8) · Android 13 and up
+
+![Four instrument looks in Glide. Brass band has trombone slides, Unplugged pairs guitars with an amp, Drum solo has cymbals and snares, and Serenade has violins under stage curtains.](docs/images/instruments.png)
 
 ## Pick a look
 
-Open **Customize → Looks** to try any of these six combinations. The panels below were drawn by Glide on Android with sample levels.
+Open **Customize → Looks** to try **30 ready-made designs**. Slide the trombone in **Brass band**, move the pick along the strings in **Unplugged**, or watch the cymbals wobble in **Drum solo**. The cases react as you adjust a level and settle when you stop. The sliders in Customize let you try a look without changing the actual volume or brightness.
 
-![Six Glide panels. Side A has vinyl records and analog meters. Wildflower has growing daisies. Milk tea has bubble tea sliders and cat ears. Tide pool has koi in a brass case. After hours has neon waves and a joystick. Grand hotel has faceted jewels and gold trim.](docs/images/showcase.png)
+Prefer a quieter panel? Pair **Minimal** with the **Classic** case, hide the percentages under **Size**, and turn down the handle opacity on the home screen.
 
-Spin a record with **Side A**, grow a flower with **Wildflower**, or watch the pearls bounce in **Milk tea**. **Tide pool** sends ripples around the koi when you lift your finger. **After hours** responds with a pulse, and **Grand hotel** turns a small jewel. Each animation comes to rest.
+<details>
+<summary><strong>Explore 20 more looks, from Moon jelly to Matinee</strong></summary>
 
-Mix any of the **15 slider styles**, **20 palettes** and **12 cases**. Try a cassette in the arcade cabinet, or pair Minimal with a translucent Classic case. The Customize preview lets you play with the sliders without changing your phone’s volume or brightness.
+![Twenty Glide designs including rockets, jellyfish, pencils, lanterns, ramen, zippers, piano keys, pinball, cherry blossoms and film.](docs/images/collection.png)
 
-## Get started
+</details>
+
+<details>
+<summary><strong>See the original six, including Side A and Milk tea</strong></summary>
+
+![Vinyl records, daisies, bubble tea, koi, neon waves and faceted jewels in six coordinated cases.](docs/images/showcase.png)
+
+</details>
+
+## Put the handle within reach
 
 1. Install the APK and open Glide. Allow **Display over other apps** for the handle and **Modify system settings** for brightness.
-2. Turn on **Edge controls**. Choose the left or right edge. Hold and drag the handle to put it within thumb’s reach.
-3. Tap the handle to open the panel. Drag a slider to adjust it, or tap above or below the current level for a single step.
+2. Turn on **Edge controls** and choose a side. **Drag the center dot** up or down to move the handle. For precise placement, open **Position → Handle height** and set portrait and landscape separately.
+3. Start a swipe **above the dot** for volume or **below it** for brightness. Swipe up to increase, down to decrease. These are the defaults. In **Gestures**, assign either part to Volume, Brightness, Move or Off.
+4. Tap the handle to open the panel. Drag a slider, or tap above or below its current level for a single step.
 
-### Quick swipes
+Want more room for swipes? Choose **Customize → Size → Long**. **Gestures → Show gesture demo** walks you through your shortcuts without changing any levels.
 
-By default, start on the **upper half** of the handle for volume or the **lower half** for brightness. Swipe up to increase and down to decrease. You can cross the middle once you’ve started.
+## Make your own design
 
-In **Gestures**, assign either half to Volume, Brightness, Move or Off. Try **Show gesture demo** for a walk-through of your setup. If the two halves feel too small, choose **Customize → Size → Long**.
-
-| Choose a look | Learn the gestures | Share a preset |
+| Choose a starting look | Mix your colors | Save a favorite shade |
 | --- | --- | --- |
-| <img src="docs/images/customize.png" width="260" alt="Glide showing the six Looks below a Hi-Fi radio preview"> | <img src="docs/images/gesture-demo.png" width="260" alt="Gesture demo highlighting where to tap to open the panel"> | <img src="docs/images/presets.png" width="260" alt="Presets with Import, Export all and individual Share buttons"> |
+| <img src="docs/images/customize.png" width="255" alt="Moon jelly in the phone preview above the Looks grid"> | <img src="docs/images/colors.png" width="255" alt="Separate volume and brightness colors above the built-in palettes"> | <img src="docs/images/picker.png" width="255" alt="Volume color picker with hue strip, hex entry and five saved colors"> |
 
-### Make it yours
+- **Styles** lets you mix any of **39 slider styles** with **36 cases**. Try a film strip inside a camera, or put the jellyfish in a jukebox.
+- **Colors** offers **20 palettes**. Tap **Volume** or **Brightness** to pick a shade or enter a hex code. Tap **Use color** to apply it and save a swatch. Select a saved swatch and tap **Remove** to take it out of the picker. Existing designs keep their colors.
+- **Slider background** and **Media buttons** each have a **Custom** picker under Colors. Choose round or square buttons, or show just the icons.
+- **Case → Case color & opacity** lets you pick a finish and fade the case, the sliders or the entire panel. Try a nearly transparent case with the sliders at 100% to keep the controls easy to see.
+- **Size** has three starting sizes and a custom scale from 75% to 145%. **Panel controls** on the home screen lets you add mute, play, pause and track skipping.
 
-- **Colors** lets you pick a palette, then choose separate colors for slider backgrounds and media buttons. Give the buttons round or square edges, or show just the icons.
-- **Case** changes the shape and finish. Fade just the case to keep the sliders clear, or lower the opacity of the whole panel.
-- **Size** offers three sizes and a custom scale from 75% to 145%.
-- **Position** lets the panel follow the handle, open at a fixed spot, or float freely. In Float mode, drag the top grip to move the panel or tap it to close. Glide remembers separate positions for portrait and landscape.
-- **Panel controls** lets you add mute, play, pause and track skipping. Android sends playback commands to your active media app.
+## On tablets
+
+On wider screens, the preview stays beside the design grid so you can see each change as you browse. The home screen also puts the preview and settings side by side.
+
+![Glide on a tablet with the active Moon jelly preview on the left and all 30 designs in five columns on the right.](docs/images/tablet.png)
+
+In **Position**, choose **Follow** to open beside the handle, **Fixed** to open at a chosen spot, or **Float** to reposition the panel as you go. In Float mode, drag the top grip to move the panel and tap it to close. You can pin it open until you tap the grip, rotate the screen or lock the device.
 
 ## Share and restore presets
 
-Choose **Presets → Save current setup** and give your design a name. If you changed an existing design, choose **Manage → Update from current setup** before exporting.
+Choose **Presets → Save current setup** and give your design a name. To save changes to an existing preset, choose **Manage → Update from current setup**.
 
-- **Share one design** by tapping **Share** on its card. Pick an app, or use **Manage → Export to file** to save a JSON file yourself.
-- **Back up your collection** before uninstalling Glide. Tap **Export all** and save `Glide-backup.json` in Downloads or a cloud folder. The backup includes every saved preset at the time of export.
-- **Restore or try a shared design** in Glide 1.6 or later. Save the file on your phone, open **Presets → Import**, and choose the file. Review the list, confirm **Import**, then tap **Apply** on the design you want.
+- **Share** sends one design to another app. Use **Manage → Export to file** to save it as a JSON file.
+- **Export all** backs up your saved presets to `Glide-backup.json`. Keep a copy outside Glide before reinstalling.
+- **Import** lets you review a file before adding it. Tap **Apply** on the design you want. Use Glide 1.8 or later for the newest designs and custom colors.
 
-Glide skips identical copies and numbers different designs with the same name. Each file includes the preset names, appearance, controls, gestures and positions. Volume and brightness levels, permissions and startup preferences stay on your device.
+Presets include the colors a design uses, opacity, gestures, controls and positions. The rest of your swatches, live levels, permissions and startup preferences stay on your device. Glide skips identical copies and numbers different designs that share a name.
 
 ## Everyday use
 
-The home preview follows changes made with your phone’s controls. The panel hides after a short delay. In Float mode you can pin it open until you tap the grip. Rotation or locking the screen closes the panel.
+The home preview follows changes made with your device’s controls. **Start after restart** brings the handle back after the first unlock. Android can delay startup when background activity is restricted.
 
-**Start after restart** brings the handle back after the first unlock. Turn it off if you prefer to start Glide yourself. Android can delay startup when background activity is restricted.
-
-Glide works offline and keeps presets on your phone. It uses a foreground service to keep the handle available. Some apps set their own brightness or hide overlays on protected screens. On older Android versions, brightness adjustments may require turning off adaptive brightness.
+Glide works offline and uses a foreground service to keep the handle available. Some apps set their own brightness or hide overlays on protected screens. On older Android versions, you may need to turn off adaptive brightness to adjust it manually.
 
 <details>
 <summary>Build and test Glide</summary>
@@ -71,10 +86,12 @@ For a personal signed build on Windows, first build the debug APK to populate th
 
 Updates require the same signing key as the installed copy. The script keeps signing files in `%USERPROFILE%\.android\GlideRelease`. Windows protects the password for the current account and machine. Back up the key and password securely before changing computers.
 
-The 1.5 layout check on Android rendered all 15 slider styles in all 12 cases at 75% and 145% scale with sample values. For hands-on checks, use **Try fullscreen and rotation** and **Show gesture demo**. The fullscreen panel changes actual levels. The demo uses simulated input.
+Glide 1.8 was checked on a Pixel 7 and a Galaxy tablet. A separate Android preview rendered 2,808 layouts across all 39 styles and 36 cases at two sizes. It also checked case motion and preset export and import with custom colors and opacity.
+
+For hands-on checks, use **Try fullscreen and rotation** and **Show gesture demo**. The fullscreen panel changes actual levels. The demo uses simulated input.
 
 </details>
 
 ## AI use disclosure
 
-OpenAI Codex helped design the interface, write the Android code, run device checks, and prepare the documentation and gallery. The project owner directed the features and release. The screenshots show the app with Android’s status and navigation bars cropped out.
+OpenAI Codex helped design the interface, write the Android code, run device checks and prepare this guide. The project owner directed the features and release. The galleries and interface previews were rendered by Glide on Android with sample levels. They exclude system bars and personal settings.

@@ -115,6 +115,10 @@ final class PresetFile {
     }
 
     private static boolean inRange(String key, int value) {
+        if (value >>> 24 == 255) return switch(key) {
+            case BACK, KEY, PAINT, VOLUME_INK, LIGHT_INK -> true;
+            default -> false;
+        };
         if (value < 0) return false;
         return switch (key) {
             case STYLE -> value < STYLES.length;
@@ -128,6 +132,7 @@ final class PresetFile {
             case SCALE -> value >= MIN_SCALE && value <= MAX_SCALE;
             case SPEED -> value >= 50 && value <= 200;
             case ALPHA -> value >= 15 && value <= 100;
+            case RAIL_ALPHA -> value >= 10 && value <= 100;
             case EdgeService.OPACITY -> value >= 12 && value <= 100;
             case EdgeService.TIME -> value == 2 || value == 3 || value == 5;
             case SHELL, EdgeService.HEIGHT, "landHeight", "widePanelX", "widePanelY",

@@ -46,7 +46,7 @@ final class MotionDemo {
                 int color=action<2?look.color(action==1):WHITE;
                 float start=y+(step==0?-26:step==1?26:0);
                 float t=fraction;
-                float travel=action==2&&step==3?Math.max(0,(t-.34f)/.66f):t;
+                float travel=t;
                 float dy=action>=3?0:(float)(-Math.sin(2*Math.PI*travel)*Math.min(56,h*.23f));
                 float barY=y+(action==2?dy:0);
                 p.setColor(0xff192530); c.drawRoundRect(0,0,w,h,20,20,p);
@@ -55,7 +55,8 @@ final class MotionDemo {
                 c.drawRoundRect(x-4,barY-(step==1?0:51),x+4,barY+(step==0?-2:51),4,4,p);
                 p.setTextAlign(Paint.Align.CENTER); p.setTextSize(16);
                 p.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
-                String text=action<2?(50-Math.round(dy*.65f))+"%":action==4?"Tap":action==3?"Off":step==3&&t<.34f?"Hold":"Move";
+                String text=action<2?(50-Math.round(dy*.65f))+"%":action==4?"Tap":action==3?"Off":"Move";
+                c.drawCircle(x,barY,7,p);
                 if(action<2) {
                     c.save(); c.translate(w/2,y-20); icon(c,p,action==1,false,color); c.restore();
                 }
@@ -81,7 +82,7 @@ final class MotionDemo {
         buttons.addView(replay,ui.weight());
         var slot=ui.weight(); slot.setMarginStart(ui.d(10)); buttons.addView(next,slot);
         card.addView(buttons);
-        TextView note=ui.label("Simulation only. Your phone levels stay the same.",13,ui.SOFT,false);
+        TextView note=ui.label("Demo only. Volume and brightness stay the same.",13,ui.SOFT,false);
         note.setPadding(0,ui.d(12),0,0); card.addView(note);
         ScrollView scroller=new ScrollView(ui); scroller.addView(card);
         dialog.setContentView(scroller);
@@ -101,10 +102,10 @@ final class MotionDemo {
         step=index;
         int action=index==0?look.upper:look.lower;
         String heading=index<2?(index==0?"Upper half":"Lower half")+" · "+Look.SWIPES[action]:
-                index==2?"Tap to open":"Hold and drag";
+                index==2?"Tap to open":"Drag the center dot";
         title.setText(heading);
         caption.setText(index==2?"Tap either half to open the panel.":index==3?
-                "Hold still until the handle responds. Then drag it to a new height.":action==2?
+                "Drag the dot along the edge. You can also hold either end, then drag.":action==2?
                 "Drag vertically from this half to reposition the handle.":action==3?
                 "This half has no swipe action. Tap or hold still works.":
                 "Start on the highlighted half. Slide up to increase or down to decrease. Lift to finish.");

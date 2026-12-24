@@ -21,6 +21,17 @@ final class Panel {
     private LinearLayout buttons;
     private int previousVolume;
     private final boolean live;
+    private long lastChange;
+    private float fraction;
+    private boolean changedLight;
+
+    private void animateCase(boolean light,float level) {
+        if(look.shellOpacity==0 || !android.animation.ValueAnimator.areAnimatorsEnabled()) return;
+        changedLight=light;
+        fraction=level;
+        lastChange=SystemClock.uptimeMillis();
+        view.invalidate();
+    }
 
     Panel(Context context, Rail.Source source, Look look, boolean right, int available) {
         this.context=context;
@@ -33,6 +44,10 @@ final class Panel {
             @Override protected void onDraw(Canvas c) {
                 c.save();
                 c.scale(unit,unit);
+                long now=SystemClock.uptimeMillis();
+                float energy=lastChange==0?0:Math.max(0,1-(now-lastChange)/440f);
+                if(energy>0) postInvalidateOnAnimation();
+                housing.motion(energy,(now%640)/640f,fraction,changedLight);
                 housing.draw(c,getWidth()/unit,getHeight()/unit,look.shell);
                 c.restore();
             }
@@ -71,6 +86,8 @@ final class Panel {
         view.addView(tracks,new LinearLayout.LayoutParams(railsWidth,0,1));
         volume=look.audio?new Rail(context,source,false,look):null;
         light=look.display?new Rail(context,source,true,look):null;
+        if(volume!=null) volume.onChange=this::animateCase;
+        if(light!=null) light.onChange=this::animateCase;
         if(look.dual()) {
             var inner=new LinearLayout.LayoutParams(rail,MATCH_PARENT);
             inner.rightMargin=gap;
@@ -88,6 +105,7 @@ final class Panel {
     }
 
     void react() {
+        animateCase(false,.65f);
         if(volume!=null) volume.react();
         if(light!=null) light.react();
     }

@@ -4,6 +4,9 @@ import android.content.SharedPreferences;
 
 final class Look {
     static final String DAY="day", BACK="railPaint", KEY="keyPaint", BUTTON="buttonShape";
+    static final String VOLUME_INK="volumeColor", LIGHT_INK="lightColor", RAIL_ALPHA="sliderOpacity";
+    final int volumeInk, lightInk;
+    final float sliderOpacity;
     final boolean day;
     final int back, key, button;
     static final String STYLE="style", PALETTE="palette", SIZE="size", LENGTH="length", NUMBERS="numbers";
@@ -15,8 +18,16 @@ final class Look {
     static final int FOLLOW=0, FIXED=1, FLOAT=2;
     // Positions are persisted in presets. Append new choices to each list.
     static final int STUDIO=6, KITTY=7, BOT=8, DIVER=9, CABINET=10, DECO=11;
+    static final int MISSION=12, AQUARIUM=13, FORGE=14, COTTAGE=15, NOTEBOOK=16;
+    static final int HIVE=17, PAGODA=18, AIRSHIP=19, BENTO=20, DENIM=21;
+    static final int MARINER=22, WINDOW=23, CONCERT=24, MACHINE=25, TERMINAL=26;
+    static final int GIFT=27, LAB=28, FAN=29, CAMERA=30, JUKEBOX=31;
+    static final int BRASS=32, AMP=33, KIT=34, ORCHESTRA=35;
     static final String[] CASES={"Classic","Arch","Cut","Radio","Pocket","Synth",
-            "Studio","Kitty","Bot","Diver","Cabinet","Deco"};
+            "Studio","Kitty","Bot","Diver","Cabinet","Deco",
+            "Mission","Aquarium","Forge","Cottage","Notebook","Hive","Pagoda","Airship","Bento","Denim",
+            "Mariner","Window","Concert","Machine","Terminal","Gift","Lab","Fan","Camera","Jukebox",
+            "Brass","Amp","Kit","Orchestra"};
     static final String[] PAINTS={"Auto","Ink","Plum","Ocean","Pine","Rust","Clay","Pearl",
             "Cobalt","Rose","Moss","Butter","Lagoon","Grape","Cherry","Graphite"};
     static final int[] TINTS={0xff131b23,0xff070912,0xff523968,0xff235279,0xff19594e,0xff8e4033,0xffbf8770,0xffdedbd1,
@@ -26,9 +37,17 @@ final class Look {
     final boolean pinned;
     static final int MINIMAL=0, RIPPLE=1, PALS=2, DECK=3, PIXEL=4, COMIC=5, ORBIT=6, TAPE=7, MATERIAL=8;
     static final int VINYL=9, DAISY=10, BOBA=11, KOI=12, PULSE=13, PRISM=14;
+    static final int LAUNCH=15, JELLYFISH=16, SABER=17, MUSHROOM=18, PENCIL=19;
+    static final int HONEYCOMB=20, LANTERN=21, BALLOON=22, RAMEN=23, ZIPPER=24;
+    static final int COMPASS=25, CLOUD=26, PIANO=27, PINBALL=28, CIRCUIT=29;
+    static final int RIBBON=30, FLASK=31, SAKURA=32, FILM=33, LAVA_LAMP=34;
+    static final int TROMBONE=35, GUITAR=36, DRUMS=37, VIOLIN=38;
     static final int CUSTOM=3, MIN_SCALE=75, MAX_SCALE=145;
     static final String[] STYLES={"Minimal","Ripple","Pals","Hi-Fi","Arcade","Comic","Orbit","Cassette","Contour",
-            "Vinyl","Daisy","Boba","Koi","Pulse","Prism"};
+            "Vinyl","Daisy","Boba","Koi","Pulse","Prism",
+            "Launch","Jellyfish","Saber","Mushroom","Pencil","Honeycomb","Lantern","Balloon","Ramen","Zipper",
+            "Compass","Cloud","Piano","Pinball","Circuit","Ribbon","Flask","Sakura","Film","Lava lamp",
+            "Trombone","Guitar","Drums","Violin"};
     static final String[] COLORS={"Dawn","Bloom","Tide","Dusk","Laser","Citrus","Frost","Lava","Matcha","Candy","Mono","Soda",
             "Disco","Honey","Taro","Reef","Plasma","Jade","Peony","Glacier"};
     static final int[] VOLUME={Art.MINT,0xffffa9ca,0xff86d7ff,0xffc6afff,0xff79ff58,0xfff4fc78,0xff9af0ff,0xffff8077,0xffc5e88d,0xffff98e4,0xffedf2f5,0xff7cf7dc,
@@ -48,15 +67,39 @@ final class Look {
     record Design(String name, int style, int palette, int shell, int tint, int track) {
         void apply(SharedPreferences prefs) {
             prefs.edit().putInt(STYLE,style).putInt(PALETTE,palette).putInt(CASE,shell)
-                    .putInt(PAINT,tint).putInt(BACK,track).apply();
+                    .putInt(PAINT,tint).putInt(BACK,track).remove(VOLUME_INK).remove(LIGHT_INK).apply();
         }
 
         boolean matches(Look look) {
             return style==look.style && palette==look.palette && shell==look.shell
-                    && tint==look.tint && track==look.back;
+                    && tint==look.tint && track==look.back && !look.customPalette();
         }
     }
     static final Design[] DESIGNS={
+            new Design("Brass band",TROMBONE,13,BRASS,3,1),
+            new Design("Unplugged",GUITAR,7,AMP,5,15),
+            new Design("Drum solo",DRUMS,16,KIT,13,1),
+            new Design("Serenade",VIOLIN,14,ORCHESTRA,14,1),
+            new Design("Lift off",LAUNCH,5,MISSION,8,1),
+            new Design("Moon jelly",JELLYFISH,16,AQUARIUM,12,8),
+            new Design("Star knight",SABER,4,FORGE,15,1),
+            new Design("Woodland",MUSHROOM,7,COTTAGE,10,1),
+            new Design("Sketchbook",PENCIL,13,NOTEBOOK,7,15),
+            new Design("Honeybee",HONEYCOMB,13,HIVE,5,1),
+            new Design("Night fair",LANTERN,12,PAGODA,14,1),
+            new Design("Up & away",BALLOON,1,AIRSHIP,3,8),
+            new Design("Lunchbox",RAMEN,7,BENTO,7,5),
+            new Design("Blue jeans",ZIPPER,19,DENIM,8,3),
+            new Design("True north",COMPASS,17,MARINER,12,1),
+            new Design("Rain check",CLOUD,2,WINDOW,7,3),
+            new Design("Recital",PIANO,12,CONCERT,1,15),
+            new Design("High score",PINBALL,9,MACHINE,13,1),
+            new Design("Mainframe",CIRCUIT,4,TERMINAL,10,1),
+            new Design("Unwrap",RIBBON,18,GIFT,14,13),
+            new Design("Alchemy",FLASK,11,LAB,8,1),
+            new Design("Hanami",SAKURA,1,FAN,13,15),
+            new Design("Matinee",FILM,19,CAMERA,15,1),
+            new Design("Lounge",LAVA_LAMP,6,JUKEBOX,2,1),
             new Design("Side A",VINYL,12,STUDIO,5,15),
             new Design("Wildflower",DAISY,13,BOT,11,10),
             new Design("Milk tea",BOBA,14,KITTY,9,13),
@@ -78,6 +121,9 @@ final class Look {
         key=prefs.getInt(KEY,0);
         button=prefs.getInt(BUTTON,0);
         palette=design==null?prefs.getInt(PALETTE,0):design.palette;
+        volumeInk=design==null?prefs.getInt(VOLUME_INK,0):0;
+        lightInk=design==null?prefs.getInt(LIGHT_INK,0):0;
+        sliderOpacity=prefs.getInt(RAIL_ALPHA,100)/100f;
         size=prefs.getInt(SIZE,1);
         length=prefs.getInt(LENGTH,1);
         numbers=prefs.getBoolean(NUMBERS,true);
@@ -98,22 +144,34 @@ final class Look {
         lower=prefs.getInt(BOTTOM,1);
         speed=prefs.getInt(SPEED,100);
     }
-    int color(boolean light) { return light ? LIGHT[palette] : VOLUME[palette]; }
+    boolean customPalette() { return volumeInk!=0 || lightInk!=0; }
+    int color(boolean light) {
+        int custom=light?lightInk:volumeInk;
+        return custom!=0?custom:light?LIGHT[palette]:VOLUME[palette];
+    }
     int panelHeight() { return Math.round(((size==CUSTOM?171:SPAN[size])+21+(numbers?30:0))*scale); }
     int railWidth() { return size==CUSTOM?Math.round(54*scale):WIDTH[size]; }
     int handleHeight() { return HANDLE[length]; }
     boolean angular() { return style==DECK||style==PIXEL||style==TAPE; }
     boolean dual() { return audio&&display; }
-    int caseColor() { return tint!=0?TINTS[tint]:day?0xffeef2f5:style==DECK?0xff1a2233:TINTS[0]; }
+    // Built-in paints use small indices. Opaque ARGB values are negative and portable across devices.
+    static int paintColor(int paint) { return paint<0?paint:TINTS[paint]; }
+    int caseColor() { return tint!=0?paintColor(tint):day?0xffeef2f5:style==DECK?0xff1a2233:TINTS[0]; }
     int track(int fallback) {
-        if(back!=0) return TINTS[back];
+        if(back!=0) return paintColor(back);
         return day?0xffd1dbe3:fallback;
     }
     int keyColor() {
-        if(key!=0) return TINTS[key];
+        if(key!=0) return paintColor(key);
         return android.graphics.Color.luminance(caseColor())>.36?0xffc6d1dc:0xff303e4c;
     }
     static int contrast(int color) { return android.graphics.Color.luminance(color)>.36?Art.INK:Art.WHITE; }
+    static int readable(int ink,int surface) {
+        float fg=android.graphics.Color.luminance(ink)+.05f;
+        float bg=android.graphics.Color.luminance(surface)+.05f;
+        if(Math.max(fg,bg)>=Math.min(fg,bg)*3.5f) return ink;
+        return bg>.25f?Art.INK:Art.WHITE;
+    }
     boolean device() { return shell>=3; }
     static String axis(boolean landscape,boolean horizontal) {
         return (landscape?"wide":"tall")+(horizontal?"PanelX":"PanelY");

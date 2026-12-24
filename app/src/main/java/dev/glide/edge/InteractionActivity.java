@@ -13,9 +13,13 @@ public final class InteractionActivity extends SettingsPage {
     private boolean position,wide;
     private int accent;
     private View map;
-    private SeekBar horizontal,vertical;
+    private SeekBar horizontal,vertical,handleHeight;
     private final SharedPreferences.OnSharedPreferenceChangeListener sync=(store,key)->{
-        if(!position || horizontal==null || vertical==null) return;
+        if(!position) return;
+        if(handleHeight!=null && (EdgeService.HEIGHT.equals(key) || "landHeight".equals(key))) {
+            handleHeight.setProgress(handleValue());
+        }
+        if(horizontal==null || vertical==null) return;
         if(axis(wide,true).equals(key) || axis(wide,false).equals(key)) {
             horizontal.setProgress(axisValue(true));
             vertical.setProgress(axisValue(false));
@@ -46,7 +50,7 @@ public final class InteractionActivity extends SettingsPage {
     }
 
     private void gestures(Look look) {
-        add(label("Start a vertical swipe on either half of the handle. Slide up to increase or down to decrease. The starting half stays active until you lift your finger.",15,SOFT,false),15);
+        add(label("Drag the center dot to move the handle. Swipe above or below it to use your shortcuts. Slide up to increase or down to decrease.",15,SOFT,false),15);
         LinearLayout demo=stack(true);
         demo.setBackground(round(this,SURFACE,22));
         demo.setPadding(d(18),d(12),d(18),d(12));
@@ -59,9 +63,16 @@ public final class InteractionActivity extends SettingsPage {
             words.addView(text,MATCH_PARENT,d(40));
             View bar=new View(this);
             bar.setBackground(round(this,color,6));
-            var params=new LinearLayout.LayoutParams(d(6),d(36));
+            var params=new LinearLayout.LayoutParams(d(6),d(31));
             params.setMargins(0,d(2),0,d(2));
             bars.addView(bar,params);
+            if(i==0) {
+                View grip=new View(this);
+                grip.setBackground(round(this,WHITE,6));
+                var center=new LinearLayout.LayoutParams(d(6),d(6));
+                center.setMargins(0,d(2),0,d(2));
+                bars.addView(grip,center);
+            }
         }
         if(!prefs.getBoolean(EdgeService.RIGHT,true)) {
             demo.addView(bars); words.setPadding(d(20),0,0,0);
@@ -94,9 +105,16 @@ public final class InteractionActivity extends SettingsPage {
     }
 
     private void placement(Look look) {
+        section("Handle height");
+        select(new String[]{"Portrait","Landscape"},wide?1:0,i->wide=i==1);
+        LinearLayout height=percentBar("Top to bottom",0,100,handleValue(),accent,
+                n->prefs.edit().putInt(wide?"landHeight":EdgeService.HEIGHT,n).apply());
+        handleHeight=(SeekBar)height.getChildAt(1);
+        add(height,8);
+        section("Panel placement");
         select(new String[]{"Follow","Fixed","Float"},look.placement,i->prefs.edit().putInt(POSITION,i).apply());
         String help=switch(look.placement) {
-            case FOLLOW -> "The panel opens beside the handle. Hold the handle and drag to change its height.";
+            case FOLLOW -> "The panel opens beside the handle. Drag the center dot along the edge to move it.";
             case FIXED -> "Choose a screen position below. The panel opens here even if you move the handle.";
             default -> "Drag the grip at the top of the open panel to move it. Tap the grip to return to the handle.";
         };
@@ -114,17 +132,19 @@ public final class InteractionActivity extends SettingsPage {
             add(label("Keeps the panel visible through outside taps and the idle timeout. It closes on rotation or screen lock.",13,SOFT,false),0);
         }
         section("Screen position");
-        select(new String[]{"Portrait","Landscape"},wide?1:0,i->wide=i==1);
         map=new View(this) {
             private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
             @Override protected void onDraw(Canvas c) {
-                float h=wide?getHeight()*.78f:getHeight()*.94f;
-                float w=wide?h*2.04f:h*.49f;
-                if(w>getWidth()-d(8)) {w=getWidth()-d(8); h=w/2.04f;}
+                var bounds=getWindowManager().getCurrentWindowMetrics().getBounds();
+                int shorter=Math.min(bounds.width(),bounds.height());
+                float aspect=Math.max(bounds.width(),bounds.height())/(float)shorter;
+                float ratio=wide?aspect:1/aspect;
+                float h=Math.min(getHeight()*.94f,(getWidth()-d(8))/ratio);
+                float w=h*ratio;
                 float x=(getWidth()-w)/2f,y=(getHeight()-h)/2f;
                 p.setColor(TRACK); c.drawRoundRect(x,y,x+w,y+h,d(14),d(14),p);
                 p.setColor(SURFACE); c.drawRoundRect(x+d(2),y+d(2),x+w-d(2),y+h-d(2),d(12),d(12),p);
-                float unit=Math.min(w,h)/411f;
+                float unit=Math.min(w,h)*getResources().getDisplayMetrics().density/shorter;
                 float pw=Math.min(w-d(8),unit*(Math.max((look.dual()?2:1)*Math.max(48,look.railWidth())+(look.dual()?10:0),
                         look.buttons()*Math.max(48,46*look.scale))+24*look.scale));
                 float ph=Math.min(h-d(8),unit*(look.panelHeight()+(look.device()?56*look.scale:0)
@@ -154,6 +174,11 @@ public final class InteractionActivity extends SettingsPage {
 
     private int axisValue(boolean x) {
         return prefs.getInt(axis(wide,x),x?(prefs.getBoolean(EdgeService.RIGHT,true)?100:0):50);
+    }
+
+    private int handleValue() {
+        int portrait=prefs.getInt(EdgeService.HEIGHT,60);
+        return wide?prefs.getInt("landHeight",portrait):portrait;
     }
 
     private void select(String[] labels,int choice,java.util.function.IntConsumer change) {

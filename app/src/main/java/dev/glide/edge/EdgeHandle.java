@@ -36,7 +36,7 @@ final class EdgeHandle extends View {
         slop=ViewConfiguration.get(c).getScaledTouchSlop();
         setClickable(true);
         setContentDescription("Open Glide. Upper swipe "+Look.SWIPES[look.upper]+
-                ". Lower swipe "+Look.SWIPES[look.lower]+". Hold to move.");
+                ". Lower swipe "+Look.SWIPES[look.lower]+". Drag the center grip or hold to move.");
     }
     private int d(float n) { return dp(getContext(),n); }
 
@@ -50,10 +50,13 @@ final class EdgeHandle extends View {
             int zone=i==0?look.upper:look.lower;
             p.setColor(active && zone<2 && action==zone?look.color(zone==1):0xfff1fffc);
             p.setAlpha(Math.round(a*255));
-            float gap=look.upper==look.lower?-d(3):d(.8f);
+            float gap=d(5);
             c.drawRoundRect(x-d(2.3f),i==0?d(4):mid+gap,x+d(2.3f),
                     i==0?mid-gap:getHeight()-d(4),d(3),d(3),p);
         }
+        p.setColor(active && action==2?look.color(false):0xfff1fffc);
+        p.setAlpha(Math.round(a*255));
+        c.drawCircle(x,mid,d(active && action==2?4.5f:3.2f),p);
     }
     private final Runnable relocate=()->{
         if(!active||drag) return;
@@ -73,9 +76,11 @@ final class EdgeHandle extends View {
         int type=e.getActionMasked();
         if(type==MotionEvent.ACTION_DOWN) {
             downX=e.getRawX(); downY=e.getRawY();
-            action=e.getY()<getHeight()/2f?look.upper:look.lower;
+            float offset=e.getY()-getHeight()/2f;
+            float grip=Math.min(d(13),getHeight()*.16f);
+            action=Math.abs(offset)<=grip?2:offset<0?look.upper:look.lower;
             active=true; drag=blocked=false;
-            postDelayed(relocate,Math.max(650,ViewConfiguration.getLongPressTimeout()));
+            postDelayed(relocate,ViewConfiguration.getLongPressTimeout());
             invalidate();
             return true;
         }
@@ -85,6 +90,7 @@ final class EdgeHandle extends View {
         if(!cancel && !drag && Math.abs(dy)>slop) {
             removeCallbacks(relocate);
             drag=true;
+            if(action==2) performHapticFeedback(HapticFeedbackConstants.GESTURE_START);
             if(action<2) {
                 boolean light=action==1;
                 limit=levels.max(light);

@@ -160,10 +160,10 @@ public final class EdgeService extends Service implements SharedPreferences.OnSh
 
     private void showHandle() {
         root.removeAllViews();
-        int start=top();
         int bar=d(22), height=d(look.handleHeight());
         EdgeHandle handle=new EdgeHandle(window,new EdgeHandle.Host() {
             private TextView bubble;
+            private int start=top();
             @Override public void open() { expand(); }
             @Override public void move(int dy,boolean save) {
                 position(bar,height,Math.max(d(8),Math.min(limit()+d(8),start+dy)),0);
@@ -172,7 +172,8 @@ public final class EdgeService extends Service implements SharedPreferences.OnSh
                     moving=true;
                     prefs.edit().putInt(positionKey,percent).apply();
                     moving=false;
-                    root.post(()->{ if(running&&!expanded&&!holding) showHandle(); });
+                    start=top();
+                    position(bar,height,start,0);
                 }
             }
             @Override public void readout(boolean light,int value) {
@@ -181,7 +182,7 @@ public final class EdgeService extends Service implements SharedPreferences.OnSh
                     bubble.setGravity(Gravity.CENTER);
                     bubble.setTextSize(14);
                     bubble.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
-                    bubble.setTextColor(look.color(light));
+                    bubble.setTextColor(Look.readable(look.color(light),INK));
                     bubble.setBackground(round(window,0xee10171d,21));
                     bubble.setAlpha(look.opacity);
                     root.addView(bubble,new FrameLayout.LayoutParams(d(134),d(40),
@@ -200,7 +201,7 @@ public final class EdgeService extends Service implements SharedPreferences.OnSh
         },look,levels,right(),prefs.getInt(OPACITY,40)/100f);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         root.addView(handle,new FrameLayout.LayoutParams(bar,height,right()?Gravity.END:Gravity.START));
-        position(bar,height,start,0);
+        position(bar,height,top(),0);
     }
 
     private int travel(boolean horizontal) {

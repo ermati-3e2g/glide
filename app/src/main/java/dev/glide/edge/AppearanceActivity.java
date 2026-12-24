@@ -58,18 +58,27 @@ public final class AppearanceActivity extends SettingsPage {
         }
     }
 
-    @Override int maxWidth() { return wide?940:510; }
+    @Override int maxWidth() { return expandedWidth()?1320:wide?940:600; }
+
+    private int columns() {
+        return expandedWidth()?Math.min(5,getResources().getConfiguration().screenWidthDp/232):3;
+    }
+
+    private void finishRow(LinearLayout row,int columns) {
+        while(row.getChildCount()<columns) row.addView(new Space(this),weight());
+    }
 
     @Override View createPage() {
         var config=getResources().getConfiguration();
-        wide=config.screenWidthDp>=640 && config.screenWidthDp>config.screenHeightDp;
+        wide=expandedWidth() || config.screenWidthDp>=680 && config.screenWidthDp>config.screenHeightDp;
         LinearLayout root=stack(wide);
+        if(expandedWidth()) root.setGravity(Gravity.TOP);
         LinearLayout stage=stack(false);
         LinearLayout settings=stack(false);
         if(wide) {
-            root.addView(stage,new LinearLayout.LayoutParams(0,MATCH_PARENT,1));
+            root.addView(stage,new LinearLayout.LayoutParams(0,expandedWidth()?WRAP_CONTENT:MATCH_PARENT,expandedWidth()?.82f:1));
             root.addView(settings,new LinearLayout.LayoutParams(0,MATCH_PARENT,1));
-            stage.setPadding(0,0,d(14),0);
+            stage.setPadding(0,0,d(expandedWidth()?24:14),0);
         } else {
             root.addView(stage,MATCH_PARENT,WRAP_CONTENT);
             root.addView(settings,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
@@ -86,9 +95,10 @@ public final class AppearanceActivity extends SettingsPage {
         landscape=new Landscape(this);
         preview.addView(landscape,MATCH_PARENT,MATCH_PARENT);
         int h=Math.max(160,Math.min(338,Math.round(config.screenHeightDp*.40f)));
-        stage.addView(preview,wide?new LinearLayout.LayoutParams(MATCH_PARENT,0,1)
+        if(expandedWidth()) h=Math.min(566,Math.max(160,config.screenHeightDp-220));
+        stage.addView(preview,wide&&!expandedWidth()?new LinearLayout.LayoutParams(MATCH_PARENT,0,1)
                 :new LinearLayout.LayoutParams(MATCH_PARENT,d(h)));
-        TextView info=label("Try the sliders here without changing your phone.",13,SOFT,false);
+        TextView info=label("Try the sliders here without changing your settings.",13,SOFT,false);
         info.setGravity(Gravity.CENTER);
         info.setPadding(0,d(7),0,d(10));
         stage.addView(info);
@@ -96,7 +106,7 @@ public final class AppearanceActivity extends SettingsPage {
         settings.setPadding(0,wide?d(6):0,0,0);
         settings.addView(tabs);
         options=new ScrollView(this);
-        options.setVerticalScrollBarEnabled(false);
+        options.setVerticalScrollBarEnabled(true);
         options.addView(body,MATCH_PARENT,WRAP_CONTENT);
         body.setPadding(0,d(7),0,d(14));
         settings.addView(options,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
@@ -126,10 +136,20 @@ public final class AppearanceActivity extends SettingsPage {
         highlight(tabs,page,accent);
         body.removeAllViews();
         if(page<2) {
+            if(page==1) {
+                add(label("Custom colors",16,WHITE,true),5);
+                LinearLayout pair=stack(true);
+                var first=weight();
+                first.setMarginEnd(d(8));
+                pair.addView(pick("Volume",VOLUME_INK,look.color(false)),first);
+                pair.addView(pick("Brightness",LIGHT_INK,look.color(true)),weight());
+                add(pair,8);
+                add(label("Choose a palette to replace both colors.",13,SOFT,false),8);
+            }
             grid(look);
             if(page==1) {
-                paints("Slider background",BACK,look.back,accent);
-                paints("Media buttons",KEY,look.key,accent);
+                paints("Slider background",BACK,look.back,look.track(0xff192838),accent);
+                paints("Media buttons",KEY,look.key,look.keyColor(),accent);
                 LinearLayout shapes=choices(BUTTON,new String[]{"Round","Square","Icons"});
                 highlight(shapes,look.button,accent);
                 add(shapes,8);
@@ -141,7 +161,8 @@ public final class AppearanceActivity extends SettingsPage {
         TextView reset=action("Restore original look");
         reset.setOnClickListener(v->{
             prefs.edit().putInt(STYLE,MINIMAL).remove(PALETTE).remove(SIZE).remove(SCALE)
-                    .remove(BACK).remove(KEY).remove(BUTTON).remove(LENGTH).remove(NUMBERS).remove(CASE).remove(PAINT).remove(ALPHA).remove(SHELL).apply();
+                    .remove(BACK).remove(KEY).remove(BUTTON).remove(LENGTH).remove(NUMBERS).remove(CASE).remove(PAINT)
+                    .remove(VOLUME_INK).remove(LIGHT_INK).remove(RAIL_ALPHA).remove(ALPHA).remove(SHELL).apply();
             showPage(false);
         });
         add(reset,10);
@@ -151,8 +172,9 @@ public final class AppearanceActivity extends SettingsPage {
     private void designs(Look selected) {
         add(label("Tap a look to apply its sliders, palette and case.",14,SOFT,false),6);
         LinearLayout row=null;
+        int cols=columns()==5?5:3;
         for(int i=0;i<DESIGNS.length;i++) {
-            if(i%3==0) {
+            if(i%cols==0) {
                 row=stack(true);
                 add(row,8);
             }
@@ -179,7 +201,7 @@ public final class AppearanceActivity extends SettingsPage {
                     canvas.translate(64,0);
                     volume.draw(canvas,54,166,.73f,1,false);
                 }
-            },d(53),d(92));
+            },d(expandedWidth()?70:53),d(expandedWidth()?122:92));
             TextView title=label(design.name(),13,active?accent:WHITE,true);
             title.setGravity(Gravity.CENTER);
             title.setPadding(0,d(6),0,0);
@@ -193,17 +215,19 @@ public final class AppearanceActivity extends SettingsPage {
             slot.setMargins(d(3),0,d(3),0);
             row.addView(tile,slot);
         }
+        finishRow(row,cols);
     }
 
     private void grid(Look look) {
         boolean styles=page==0;
         String[] labels=styles?STYLES:COLORS;
-        int cols=styles?3:4;
+        int cols=styles?columns():expandedWidth()?5:4;
         LinearLayout row=null;
-        for(int i=0;i<labels.length;i++) {
-            if(i%cols==0) { row=stack(true); add(row,6); }
+        for(int cell=0;cell<labels.length;cell++) {
+            int i=styles?(cell+TROMBONE)%labels.length:cell;
+            if(cell%cols==0) { row=stack(true); add(row,6); }
             final int index=i;
-            boolean active=(styles?look.style:look.palette)==i;
+            boolean active=styles?look.style==i:!look.customPalette() && look.palette==i;
             int accent=accent(styles?look.color(false):VOLUME[i]);
             LinearLayout item=stack(false);
             item.setPadding(0,d(9),0,d(8));
@@ -214,7 +238,9 @@ public final class AppearanceActivity extends SettingsPage {
             item.setBackground(card);
             item.setContentDescription(labels[i]+(styles?" style":" palette"));
             item.setOnClickListener(v->{
-                prefs.edit().putInt(styles?STYLE:PALETTE,index).apply();
+                var change=prefs.edit().putInt(styles?STYLE:PALETTE,index);
+                if(!styles) change.remove(VOLUME_INK).remove(LIGHT_INK);
+                change.apply();
                 showPage(true);
             });
             View art=new View(this) {
@@ -238,7 +264,7 @@ public final class AppearanceActivity extends SettingsPage {
                     }
                 }
             };
-            item.addView(art,d(styles?54:43),d(styles?48:25));
+            item.addView(art,d(styles?60:43),d(styles?(expandedWidth()?72:54):25));
             TextView name=label(labels[i],13,active?accent:WHITE,true);
             name.setGravity(Gravity.CENTER);
             name.setPadding(0,d(5),0,0);
@@ -247,10 +273,33 @@ public final class AppearanceActivity extends SettingsPage {
             slot.setMargins(d(3),0,d(3),0);
             row.addView(item,slot);
         }
+        finishRow(row,cols);
     }
 
-    private void paints(String name,String setting,int selected,int accent) {
-        add(label(name+"  ·  "+PAINTS[selected],15,WHITE,true),12);
+    private TextView pick(String name,String setting,int color) {
+        TextView button=action(name);
+        button.setPadding(d(12),0,d(12),0);
+        button.setTextColor(WHITE);
+        var dot=round(this,color,12);
+        dot.setStroke(d(1),SOFT);
+        dot.setBounds(0,0,d(21),d(21));
+        button.setCompoundDrawablesRelative(dot,null,null,null);
+        button.setCompoundDrawablePadding(d(6));
+        button.setContentDescription("Pick "+name+" color, "+ColorPicker.code(color));
+        button.setOnClickListener(v->new ColorPicker(this,name,color,chosen->{
+            prefs.edit().putInt(setting,chosen).apply();
+            showPage(true);
+        }));
+        return button;
+    }
+
+    private void paints(String name,String setting,int selected,int color,int accent) {
+        LinearLayout title=stack(true);
+        title.addView(label(name,15,WHITE,true),weight());
+        TextView custom=pick(name,setting,color);
+        custom.setText(selected<0?ColorPicker.code(color):"Custom");
+        title.addView(custom);
+        add(title,12);
         LinearLayout paintRow=null;
         for(int i=0;i<PAINTS.length;i++) {
             if(i%8==0) {
@@ -281,10 +330,14 @@ public final class AppearanceActivity extends SettingsPage {
 
     private void caseSettings(Look look) {
         int accent=accent(look.color(false));
+        TextView finish=action("Case color & opacity ↓");
+        add(finish,4);
         LinearLayout row=null;
-        for(int i=0;i<CASES.length;i++) {
+        int cols=columns();
+        for(int cell=0;cell<CASES.length;cell++) {
+            int i=(cell+BRASS)%CASES.length;
             final int shape=i;
-            if(i%3==0) { row=stack(true); add(row,6); }
+            if(cell%cols==0) { row=stack(true); add(row,6); }
             LinearLayout item=stack(false);
             item.setGravity(Gravity.CENTER);
             item.setPadding(0,d(6),0,d(6));
@@ -304,7 +357,7 @@ public final class AppearanceActivity extends SettingsPage {
                     c.drawRoundRect(64,43,99,105,12,12,p);
                 }
             };
-            item.addView(drawing,d(34),d(43));
+            item.addView(drawing,d(expandedWidth()?60:46),d(expandedWidth()?75:58));
             TextView title=label(CASES[i],13,look.shell==i?accent:WHITE,true);
             title.setGravity(Gravity.CENTER);
             item.addView(title);
@@ -312,12 +365,21 @@ public final class AppearanceActivity extends SettingsPage {
             var slot=weight(); slot.setMargins(d(3),0,d(3),0);
             row.addView(item,slot);
         }
-        paints("Case color",PAINT,look.tint,accent);
+        finishRow(row,cols);
+        int firstSetting=body.getChildCount();
+        paints("Case color",PAINT,look.tint,look.caseColor(),accent);
+        finish.setOnClickListener(v->options.smoothScrollTo(0,body.getChildAt(firstSetting).getTop()));
         add(percentBar("Panel opacity",15,100,prefs.getInt(ALPHA,100),accent,
                 n->{prefs.edit().putInt(ALPHA,n).apply(); render(new Look(prefs),false);}),6);
         add(percentBar("Case opacity",0,100,prefs.getInt(SHELL,100),accent,
                 n->{prefs.edit().putInt(SHELL,n).apply(); render(new Look(prefs),false);}),0);
-        add(label("Panel opacity affects everything. Case opacity fades just the background.",13,SOFT,false),0);
+        add(percentBar("Slider opacity",10,100,prefs.getInt(RAIL_ALPHA,100),accent,
+                n->{
+                    prefs.edit().putInt(RAIL_ALPHA,n).apply();
+                    if(current.volume!=null) current.volume.setAlpha(n/100f);
+                    if(current.light!=null) current.light.setAlpha(n/100f);
+                }),0);
+        add(label("Panel opacity fades everything. Use the other two sliders to fade just the case or controls.",13,SOFT,false),0);
     }
 
     private void sizeSettings(Look look) {
@@ -416,7 +478,7 @@ public final class AppearanceActivity extends SettingsPage {
     private void fitPreview() {
         if(preview.getChildCount()<2 || preview.getHeight()==0) return;
         View panel=preview.getChildAt(1);
-        float shrink=Math.min(1f,Math.min((preview.getWidth()-d(30))/(float)panel.getLayoutParams().width,
+        float shrink=Math.min(expandedWidth()?1.4f:1f,Math.min((preview.getWidth()-d(30))/(float)panel.getLayoutParams().width,
                 (preview.getHeight()-d(16))/(float)panel.getLayoutParams().height));
         panel.setScaleX(shrink);
         panel.setScaleY(shrink);

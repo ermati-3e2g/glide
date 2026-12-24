@@ -29,6 +29,8 @@ final class Rail extends View {
     private int value = -1, max, start;
     private float origin;
     private boolean dragging, blocked;
+    interface Change { void level(boolean light,float fraction); }
+    Change onChange;
 
     Rail(Context context, Source levels, boolean light, Look look) {
         super(context);
@@ -36,6 +38,7 @@ final class Rail extends View {
         this.levels = levels;
         this.look=look;
         meter=new Meter(light,look);
+        setAlpha(look.sliderOpacity);
         caption = look.numbers ? dp(context,30*look.scale) : 0;
         slop = ViewConfiguration.get(context).getScaledTouchSlop();
         paint.setTextAlign(Paint.Align.CENTER);
@@ -59,6 +62,7 @@ final class Rail extends View {
 
     private void setValue(int next) {
         value = Math.max(0,Math.min(max,next));
+        if(onChange!=null) onChange.level(light,value/(float)Math.max(1,max));
         setStateDescription(percent());
         invalidate();
     }
@@ -100,8 +104,9 @@ final class Rail extends View {
     @Override protected void onDraw(Canvas canvas) {
         if (look.numbers) {
             boolean pale=Color.luminance(look.caseColor())>.32 && look.shellOpacity>.6f;
-            paint.setColor(pale?INK:look.color(light));
-            paint.setShadowLayer(dp(getContext(),2),0,1,pale?WHITE:INK);
+            int label=Look.readable(pale?INK:look.color(light),look.shellOpacity>.6f?look.caseColor():INK);
+            paint.setColor(label);
+            paint.setShadowLayer(dp(getContext(),2),0,1,Look.contrast(label));
             canvas.drawText(percent(),getWidth()/2f,caption*.64f,paint);
         }
         canvas.save();
@@ -128,7 +133,7 @@ final class Rail extends View {
             case Look.VINYL, Look.DAISY, Look.KOI -> 23*unit+t*(span-78*unit);
             case Look.BOBA -> 20*unit+t*(span-57*unit);
             case Look.PULSE, Look.PRISM -> 12*unit+t*(span-54*unit);
-            default -> t*span;
+            default -> look.style>=Look.LAUNCH?22*unit+t*(span-76*unit):t*span;
         };
     }
 

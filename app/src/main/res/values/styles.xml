@@ -9,7 +9,7 @@
         <item name="android:windowLightNavigationBar">true</item>
     </style>
     <string name="stay_open">Keep open until I tap the grip</string>
-    <string name="swipe_hint">Tap to open. Hold and drag to move.\nUpper half · %1$s\u2003|\u2003Lower half · %2$s</string>
+    <string name="swipe_hint">Tap to open. Drag the center dot to move.\nUpper half · %1$s\u2003|\u2003Lower half · %2$s</string>
     <string name="light_value">Brightness %1$d%%</string>
     <string name="audio_value">Volume %1$d%%</string>
     <string name="show_percentages">Show percentages</string>

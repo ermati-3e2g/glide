@@ -22,7 +22,7 @@ public final class FullscreenActivity extends SettingsPage {
         TextView title=label("Fullscreen",24,WHITE,true);
         title.setShadowLayer(8,0,2,INK);
         controls.addView(title,WRAP_CONTENT,WRAP_CONTENT);
-        TextView help=label(EdgeService.active()?"The edge handle controls your phone here.":"Turn on Edge controls in Glide to try the handle.",14,WHITE,false);
+        TextView help=label(EdgeService.active()?"Use the edge handle to adjust volume and brightness.":"Turn on Edge controls in Glide to try the handle.",14,WHITE,false);
         help.setShadowLayer(7,0,1,INK);
         help.setGravity(Gravity.CENTER);
         help.setPadding(d(40),d(5),d(40),d(18));

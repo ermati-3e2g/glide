@@ -17,7 +17,7 @@ public final class AboutActivity extends SettingsPage {
         detail("Built",BuildConfig.BUILD_DATE);
         detail("Build type",BuildConfig.BUILD_TYPE);
         detail("Package",getPackageName());
-        detail("Phone",Build.MODEL+"  ·  Android "+Build.VERSION.RELEASE);
+        detail("Device",Build.MODEL+"  ·  Android "+Build.VERSION.RELEASE);
         section("Privacy");
         add(label("Your presets stay on this device. Glide has no internet permission. Android grants overlay access for the handle and system settings access for brightness.",15,SOFT,false),10);
         section("Startup");

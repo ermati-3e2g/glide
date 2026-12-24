@@ -37,6 +37,7 @@ public final class MainActivity extends SettingsPage {
     private Switch toggle;
     private TextView status, overlay, brightness, percent, gestureHelp;
     private SeekBar handleOpacity;
+    @Override int maxWidth() { return expandedWidth()?1320:510; }
     private final BroadcastReceiver changes = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { update(); }
     };
@@ -69,6 +70,18 @@ public final class MainActivity extends SettingsPage {
         customize.setOnClickListener(open);
         banner.addView(customize);
         add(banner,0);
+        LinearLayout overview=body, details=body;
+        if(expandedWidth()) {
+            overview=stack(false);
+            details=stack(false);
+            LinearLayout columns=stack(true);
+            columns.setGravity(Gravity.TOP);
+            var left=weight();
+            left.setMarginEnd(d(28));
+            columns.addView(overview,left);
+            columns.addView(details,weight());
+            add(columns,8);
+        }
         scene=new Landscape(this);
         preview=new FrameLayout(this) {
             @Override public boolean onInterceptTouchEvent(MotionEvent e) {return true;}
@@ -77,12 +90,12 @@ public final class MainActivity extends SettingsPage {
         preview.addView(scene,MATCH_PARENT,MATCH_PARENT);
         preview.setContentDescription("Live panel preview. Tap to customize.");
         preview.setOnClickListener(open);
-        var size=new LinearLayout.LayoutParams(MATCH_PARENT,d(216));
+        var size=new LinearLayout.LayoutParams(MATCH_PARENT,d(expandedWidth()?368:216));
         size.topMargin=d(14);
-        body.addView(preview,size);
+        overview.addView(preview,size);
         live=label("",14,SOFT,true);
         live.setGravity(Gravity.CENTER);
-        add(live,8);
+        addTo(overview,live,8);
 
         LinearLayout power=stack(true);
         power.setPadding(d(18),d(15),d(16),d(15));
@@ -107,9 +120,9 @@ public final class MainActivity extends SettingsPage {
         });
         power.addView(toggle);
         power.setOnClickListener(v->toggle.performClick());
-        add(power,14);
+        addTo(overview,power,14);
         gestureHelp=label("",14,SOFT,false);
-        add(gestureHelp,12);
+        addTo(overview,gestureHelp,12);
         LinearLayout links=stack(true);
         for(int index=0;index<2;index++) {
             int page=index;
@@ -119,7 +132,7 @@ public final class MainActivity extends SettingsPage {
             if(index==1) slot.setMarginStart(d(10));
             links.addView(shortcut,slot);
         }
-        add(links,12);
+        addTo(overview,links,12);
 
         accessGroup=stack(false);
         accessGroup.addView(label("Access",20,WHITE,true));
@@ -138,7 +151,7 @@ public final class MainActivity extends SettingsPage {
         TextView hint=label("Glide needs display access for the handle and settings access for screen brightness.",13,SOFT,false);
         hint.setPadding(0,d(9),0,0);
         accessGroup.addView(hint);
-        add(accessGroup,22);
+        addTo(overview,accessGroup,22);
 
         LinearLayout settings=stack(false);
         settings.setBackground(round(this,SURFACE,22));
@@ -159,8 +172,8 @@ public final class MainActivity extends SettingsPage {
         boot.setChecked(device.getBoolean(Startup.ENABLED,true));
         boot.setOnClickListener(v->device.edit().putBoolean(Startup.ENABLED,boot.isChecked()).apply());
         settings.addView(boot);
-        add(settings,14);
-        section("Panel controls");
+        addTo(overview,settings,14);
+        addTo(details,label("Panel controls",20,WHITE,true),22);
         LinearLayout controls=stack(false);
         controls.setBackground(round(this,SURFACE,24));
         controls.setPadding(d(17),d(5),d(16),d(5));
@@ -172,11 +185,11 @@ public final class MainActivity extends SettingsPage {
         control(controls,Look.MUTE,"Mute media",false);
         control(controls,Look.PLAY,"Play / pause",false);
         control(controls,Look.SKIP,"Previous / next",false);
-        add(controls,10);
+        addTo(details,controls,10);
         TextView fullscreen=action("Try fullscreen and rotation");
         fullscreen.setOnClickListener(v->startActivity(new Intent(this,FullscreenActivity.class)));
-        add(fullscreen,12);
-        section("Handle");
+        addTo(overview,fullscreen,12);
+        addTo(details,label("Handle",20,WHITE,true),22);
         LinearLayout options=stack(false);
         options.setPadding(d(16),d(14),d(16),d(12));
         options.setBackground(round(this,SURFACE,24));
@@ -205,12 +218,18 @@ public final class MainActivity extends SettingsPage {
         options.addView(timeout);
         int seconds=prefs.getInt(TIME,3);
         options.addView(choices(TIME,new String[]{"2 sec","3 sec","5 sec"},seconds==2?0:seconds==3?1:2));
-        add(options,10);
+        addTo(details,options,10);
         TextView about=action("About Glide");
         about.setOnClickListener(v->startActivity(new Intent(this,AboutActivity.class)));
-        add(about,18);
-        section("Fine adjustments");
-        add(label("Drag anywhere on a slider. Tap above or below its level to change one step. Glide remembers separate handle heights in portrait and landscape.",15,SOFT,false),8);
+        addTo(details,about,18);
+        addTo(details,label("Fine adjustments",20,WHITE,true),22);
+        addTo(details,label("Drag anywhere on a slider. Tap above or below its level to change one step. Glide remembers separate handle heights in portrait and landscape.",15,SOFT,false),8);
+    }
+
+    private void addTo(LinearLayout column,View child,int gap) {
+        var params=new LinearLayout.LayoutParams(MATCH_PARENT,WRAP_CONTENT);
+        params.topMargin=d(gap);
+        column.addView(child,params);
     }
 
     @Override protected void onStart() {
@@ -247,7 +266,8 @@ public final class MainActivity extends SettingsPage {
         if(panel!=null) preview.removeView(panel.view);
         panel=new Panel(this,levels,look,right,Integer.MAX_VALUE);
         panel.view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        float factor=Math.min(1f,Math.min((float)d(194)/panel.height,(float)d(235)/panel.width));
+        float factor=expandedWidth()?Math.min(1.2f,Math.min((float)d(336)/panel.height,(float)d(330)/panel.width))
+                :Math.min(1f,Math.min((float)d(194)/panel.height,(float)d(235)/panel.width));
         panel.view.setScaleX(factor); panel.view.setScaleY(factor);
         panel.view.setPivotX(right?panel.width:0);
         panel.view.setPivotY(panel.height/2f);

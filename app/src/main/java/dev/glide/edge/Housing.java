@@ -8,14 +8,26 @@ final class Housing {
     private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path outline=new Path();
     private final Look look;
+    private final IllustratedCase illustration;
     private final int color;
     private final int trim;
     private final int accent;
     private float w,h;
     private Shader finish;
+    private float pulse, wave, level;
+    private int glint;
+
+    void motion(float energy,float phase,float fraction,boolean light) {
+        wave=energy*(float)Math.sin(phase*2*Math.PI);
+        pulse=.8f*energy+.2f*wave;
+        level=fraction;
+        glint=look.color(light);
+        illustration.motion(pulse,wave,level);
+    }
 
     Housing(Look look) {
         this.look=look;
+        illustration=new IllustratedCase(look);
         color=look.caseColor();
         accent=look.color(false);
         trim=Color.luminance(color)>.32?0xff20232d:0xffd6e0ea;
@@ -31,7 +43,8 @@ final class Housing {
         int layer=c.saveLayerAlpha(0,0,w,h,Math.round(255*look.shellOpacity));
         outline.rewind();
         float r=look.angular()?13:look.railWidth()/(2*look.scale)+6;
-        switch(shape) {
+        if(shape>=Look.MISSION) illustration.outline(outline,w,h,shape);
+        else switch(shape) {
             case Look.KITTY -> {
                 outline.moveTo(2,33);
                 outline.lineTo(5,6);
@@ -90,6 +103,14 @@ final class Housing {
         c.drawPath(outline,p);
         p.setStyle(Paint.Style.FILL);
         c.clipPath(outline);
+        if(pulse>0 && shape<3) {
+            p.setColor(glint);
+            p.setAlpha(Math.round(180*pulse));
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(2+3*pulse);
+            c.drawPath(outline,p);
+            p.setStyle(Paint.Style.FILL);
+        }
         switch(shape) {
             case 3 -> radio(c);
             case 4 -> pocket(c);
@@ -100,6 +121,9 @@ final class Housing {
             case Look.DIVER -> diver(c);
             case Look.CABINET -> cabinet(c);
             case Look.DECO -> deco(c);
+            default -> {
+                if(shape>=Look.MISSION) illustration.draw(c,w,h,shape);
+            }
         }
         c.restoreToCount(layer);
     }
@@ -116,7 +140,8 @@ final class Housing {
             float x=16+(w-32)*i/20;
             rect(c,x,14,x+1,i%5==0?23:19,.4f,0xff8faba8);
         }
-        rect(c,w*.62f,12,w*.62f+2,27,1,look.color(true));
+        float dial=w*.62f+pulse*(16+(w-32)*level-w*.62f);
+        rect(c,dial,12,dial+2,27,1,look.color(true));
         rect(c,15,25,w-15,26,.5f,accent);
         for(float x=11;x<w-36;x+=4)
             for(int i=0;i<4;i++) dot(c,x,h-22+i*4,1.2f,0xaa05080b);
@@ -127,7 +152,7 @@ final class Housing {
     }
     private void pocket(Canvas c) {
         rect(c,9,9,w-9,25,4,0xff141925);
-        dot(c,16,17,2,accent);
+        dot(c,16,17,2+2*pulse,accent);
         for(int i=0;i<3;i++) rect(c,w-32+6*i,14,w-29+6*i,20,1,0xff7f8798);
         float y=h-22;
         rect(c,10,y-4,32,y+4,1,0xff171a24);
@@ -143,12 +168,13 @@ final class Housing {
             float x=15+(w-30)*i/4;
             dot(c,x,17,5.7f,0xff49515c);
             dot(c,x,17,4.3f,0xff222934);
-            dot(c,x+(i%3-1)*2,14.5f,1,i%2==0?accent:look.color(true));
+            dot(c,x+(i%3-1)*2+wave*2,14.5f+pulse,1,i%2==0?accent:look.color(true));
         }
         int n=w>120?14:7;
         float key=(w-18)/n;
         rect(c,6,h-32,w-6,h-6,3,0xff080c12);
-        for(int i=0;i<n;i++) rect(c,9+i*key,h-30,8+(i+1)*key,h-9,1,i==2?accent:0xffdeded5);
+        int selected=pulse>0?Math.round(level*(n-1)):2;
+        for(int i=0;i<n;i++) rect(c,9+i*key,h-30,8+(i+1)*key,h-9-(i==selected?3*pulse:0),1,i==selected?accent:0xffdeded5);
         for(int i=1;i<n;i++) if(i%7!=0&&i%7!=3)
             rect(c,9+i*key-key*.29f,h-30,9+i*key+key*.29f,h-17,1,0xff121923);
     }
@@ -169,13 +195,13 @@ final class Housing {
                 float y=12+i*i*.19f;
                 line(c,x+dx,y,x+dx*.83f,y+3,1,i>2?0xffdb4439:INK);
             }
-            line(c,x,27,x+side*half*.45f,13,1.5f,INK);
+            line(c,x,27,x+half*(side*.45f*(1-pulse)+pulse*(level*1.5f-.75f)+wave*.15f),13,1.5f,INK);
             dot(c,x,26,2.3f,INK);
             float speaker=w/2+side*(w/2-20);
             dot(c,speaker,h-20,14,0xff151218);
             dot(c,speaker,h-20,11,0xff51464a);
             dot(c,speaker,h-20,8,0xff30282b);
-            dot(c,speaker,h-20,4,0xffd5974e);
+            dot(c,speaker,h-20,4+2*pulse,0xffd5974e);
         }
         for(float x=38;x<w-37;x+=4) rect(c,x,h-26,x+2,h-14,1,0x9906060a);
     }
@@ -188,8 +214,9 @@ final class Housing {
             outline.moveTo(9,7); outline.lineTo(22,17); outline.lineTo(8,22); outline.close();
             p.setColor(0xffed7996);
             c.drawPath(outline,p);
-            dot(c,w/2-14,24,2.5f,trim);
-            dot(c,w/2-14.5f,23.5f,.85f,color);
+            p.setColor(trim);
+            c.drawOval(w/2-16.5f,21.5f+2*pulse,w/2-11.5f,26.5f-2*pulse,p);
+            if(pulse<.6f) dot(c,w/2-14.5f,23.5f,.85f,color);
             line(c,w/2-20,27,w/2-30,25,1.2f,trim);
             line(c,w/2-20,29,w/2-29,31,1.2f,trim);
             float x=Math.min(27,w*.25f);
@@ -209,7 +236,7 @@ final class Housing {
         for(int side=-1;side<=1;side+=2) {
             float x=w/2+side*Math.min(22,w*.19f);
             int led=look.color(side<0);
-            rect(c,x-3,14,x+3,25,3,led);
+            rect(c,x-3,14+4*pulse,x+3,25-4*pulse,3,led);
             dot(c,x-1,16,1,WHITE);
             dot(c,x,h-20,8,INK);
             dot(c,x,h-20,5,led);
@@ -241,7 +268,7 @@ final class Housing {
                 outline.rewind();
                 outline.moveTo(29,y-2+j*4);
                 for(float x=29;x<w-32;x+=4) {
-                    outline.lineTo(x,y-2+j*4+2*(float)Math.sin((x+j*3)*.42));
+                    outline.lineTo(x,y-2+j*4+(2+pulse)*(float)Math.sin((x+j*3)*.42+wave*2));
                 }
                 c.drawPath(outline,p);
                 p.setStyle(Paint.Style.FILL);
@@ -263,9 +290,10 @@ final class Housing {
         }
         rect(c,6,h-33,w-6,h-6,4,0xff141025);
         rect(c,13,h-15,33,h-10,2,0xff646073);
-        line(c,23,h-12,20,h-24,4,WHITE);
-        dot(c,20,h-24,6,0xffff5065);
-        dot(c,19,h-26,1.7f,WHITE);
+        float stick=20+7*pulse+3*wave;
+        line(c,23,h-12,stick,h-24,4,WHITE);
+        dot(c,stick,h-24,6,0xffff5065);
+        dot(c,stick-1,h-26,1.7f,WHITE);
         dot(c,w-29,h-17,6,accent);
         dot(c,w-15,h-23,5,look.color(true));
     }
@@ -282,7 +310,7 @@ final class Housing {
                 line(c,12+i*4,15+i*5,w/2-22+i*5,15+i*5,1,gold);
                 line(c,w-12-i*4,15+i*5,w/2+22-i*5,15+i*5,1,gold);
             }
-            c.rotate(45,w/2,26);
+            c.rotate(45+40*wave,w/2,26);
             rect(c,w/2-6,20,w/2+6,32,1,gold);
             rect(c,w/2-4,22,w/2+4,30,0,color);
             rect(c,w/2-2,24,w/2+2,28,0,accent);

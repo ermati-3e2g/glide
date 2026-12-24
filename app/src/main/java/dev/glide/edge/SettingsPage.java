@@ -17,7 +17,7 @@ abstract class SettingsPage extends Activity {
     int INK=Art.INK, WHITE=Art.WHITE, SURFACE=Art.SURFACE, SOFT=Art.SOFT,
             MINT=Art.MINT, PEACH=Art.PEACH, TRACK=Art.TRACK;
     int accent(int base) {
-        if(!day) return base;
+        if(!day) return Color.luminance(base)<.24?MINT:base;
         return Color.rgb(Color.red(base)*40/100,Color.green(base)*40/100,Color.blue(base)*40/100);
     }
     SharedPreferences prefs;
@@ -38,14 +38,17 @@ abstract class SettingsPage extends Activity {
         View page=createPage();
         page.setOnApplyWindowInsetsListener((v,i)-> {
             Insets insets=i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-            int margin=Math.max(d(20),(v.getWidth()-d(maxWidth()))/2);
+            // Insets can arrive before the first layout, when the view still has zero width.
+            int width=getWindowManager().getCurrentWindowMetrics().getBounds().width();
+            int margin=Math.max(d(20),(width-insets.left-insets.right-d(maxWidth()))/2);
             v.setPadding(insets.left+margin,insets.top,insets.right+margin,insets.bottom);
             return i;
         });
         setContentView(page);
     }
 
-    int maxWidth() { return 510; }
+    boolean expandedWidth() { return getResources().getConfiguration().screenWidthDp>=840; }
+    int maxWidth() { return expandedWidth()?660:510; }
 
     View createPage() {
         ScrollView scroll=new ScrollView(this);

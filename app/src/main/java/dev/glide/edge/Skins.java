@@ -11,6 +11,7 @@ final class Skins {
     private final int color;
     private final int style;
     private final Look look;
+    private final IllustratedRail illustrated;
     private static final int BLACK=0xff090f18, STEEL=0xffadbdca;
     private static final String[] SUN={"00000100000","01000100010","00100000100","00011111000","00011111000","11011111011","00011111000","00011111000","00100000100","01000100010","00000100000"};
     private static final String[] SOUND={"00000000000","00001000100","00011000010","00111001001","11111000101","11111000101","11111000101","00111001001","00011000010","00001000100","00000000000"};
@@ -21,6 +22,7 @@ final class Skins {
         this.light=light;
         color=look.color(light);
         style=look.style;
+        illustrated=style>=Look.LAUNCH?new IllustratedRail(look,light):null;
     }
 
     void draw(Canvas c,int width,int height,float value,float phase,boolean down) {
@@ -45,6 +47,7 @@ final class Skins {
             case Look.KOI -> koi(c,h,value,kick);
             case Look.PULSE -> pulse(c,h,value,kick,down);
             case Look.PRISM -> prism(c,h,value,kick);
+            default -> illustrated.draw(c,h,value,kick,down);
         }
         c.restore();
     }
@@ -83,7 +86,7 @@ final class Skins {
         box(c,29,top-5,47,top-4,0,WHITE);
         box(c,30,top-1,46,top+1,0,BLACK);
         box(c,31,top-1,45,top+.5f,0,color);
-        glyph(c,h-16,.88f+.07f*kick,v,Look.contrast(look.track(0xff273142))==INK?INK:color);
+        glyph(c,h-16,.88f+.07f*kick,v,Look.readable(color,look.track(0xff273142)));
     }
 
     private void pixel(Canvas c,float h,float v,float kick) {
@@ -104,7 +107,7 @@ final class Skins {
         for(int y=0;y<11;y++) for(int x=0;x<11;x++) {
             if(sprite[y].charAt(x)=='0') continue;
             float top=h-29+2*y-Math.round(3*kick);
-            box(c,16+2*x,top,18+2*x,top+2,0,Look.contrast(look.track(TRACK))==INK?INK:color);
+            box(c,16+2*x,top,18+2*x,top+2,0,Look.readable(color,look.track(TRACK)));
         }
     }
 
@@ -148,7 +151,7 @@ final class Skins {
         p.setColor(WHITE); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.65f);
         c.drawOval(-16,-4,16,4,p); p.setStyle(Paint.Style.FILL);
         dot(c,-3,-4,2,WHITE); c.restore();
-        glyph(c,h-20,1,v,Look.contrast(look.track(0xff0c142b))==INK?INK:color);
+        glyph(c,h-20,1,v,Look.readable(color,look.track(0xff0c142b)));
     }
 
     private void tape(Canvas c,float h,float v,float kick) {
@@ -189,7 +192,7 @@ final class Skins {
     }
 
     private void symbol(Canvas c,float h,float value,int track) {
-        glyph(c,h-18,.88f,value,Look.contrast(track)==INK?INK:color);
+        glyph(c,h-18,.88f,value,Look.readable(color,track));
     }
 
     private void vinyl(Canvas c,float h,float v,float kick) {

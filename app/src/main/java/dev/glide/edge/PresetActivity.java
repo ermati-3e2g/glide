@@ -86,7 +86,8 @@ public final class PresetActivity extends SettingsPage {
                 card.addView(label(key,19,WHITE,true));
                 int style=record.optInt(Look.STYLE,Look.RIPPLE);
                 int palette=record.optInt(Look.PALETTE,0);
-                String note=Look.STYLES[style]+"  ·  "+Look.COLORS[palette]+"  ·  "+(record.optBoolean(Look.DAY)?"Light":"Dark");
+                boolean custom=record.has(Look.VOLUME_INK)||record.has(Look.LIGHT_INK);
+                String note=Look.STYLES[style]+"  ·  "+(custom?"Custom":Look.COLORS[palette])+"  ·  "+(record.optBoolean(Look.DAY)?"Light":"Dark");
                 card.addView(label(note,14,SOFT,false));
                 card.addView(label("Upper "+Look.SWIPES[record.optInt(Look.TOP,0)]+"   /   Lower "+Look.SWIPES[record.optInt(Look.BOTTOM,1)],14,SOFT,false));
                 LinearLayout commands=stack(true);
