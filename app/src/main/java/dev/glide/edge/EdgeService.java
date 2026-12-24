@@ -42,9 +42,27 @@ public final class EdgeService extends Service implements SharedPreferences.OnSh
         }
     };
     private boolean expanded, moving, holding;
+    private float pressX,pressY;
+    private final Runnable settingsShortcut=()->{
+        if(!holding || !running || !root.isAttachedToWindow()) return;
+        if(getSystemService(KeyguardManager.class).isKeyguardLocked()) return;
+        // Cancel the child first so lifting a stationary finger cannot also
+        // tap a rail, send a playback command or reopen the panel.
+        long now=SystemClock.uptimeMillis();
+        MotionEvent cancel=MotionEvent.obtain(now,now,MotionEvent.ACTION_CANCEL,0,0,0);
+        root.dispatchTouchEvent(cancel);
+        cancel.recycle();
+        if(look.haptics) root.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+        collapse();
+        startActivity(new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                |Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP));
+    };
 
     private final BroadcastReceiver sleep = new BroadcastReceiver() {
-        @Override public void onReceive(Context c, Intent i) { collapse(); }
+        @Override public void onReceive(Context c, Intent i) {
+            handler.removeCallbacks(settingsShortcut);
+            collapse();
+        }
     };
 
     @Override public IBinder onBind(Intent intent) { return null; }
@@ -89,6 +107,7 @@ public final class EdgeService extends Service implements SharedPreferences.OnSh
         params.setFitInsetsIgnoringVisibility(true);
         params.setTitle("Glide edge controls");
         root = new FrameLayout(window) {
+            final int slop=ViewConfiguration.get(window).getScaledTouchSlop();
             @Override public boolean dispatchTouchEvent(MotionEvent e) {
                 int action = e.getActionMasked();
                 if (action == MotionEvent.ACTION_OUTSIDE) {
@@ -98,13 +117,19 @@ public final class EdgeService extends Service implements SharedPreferences.OnSh
                 if (action == MotionEvent.ACTION_DOWN) {
                     holding = true;
                     handler.removeCallbacks(close);
+                    pressX=e.getRawX(); pressY=e.getRawY();
+                    handler.removeCallbacks(settingsShortcut);
+                    handler.postDelayed(settingsShortcut,ViewConfiguration.getLongPressTimeout());
+                } else if (action!=MotionEvent.ACTION_MOVE || Math.abs(e.getRawX()-pressX)>slop
+                        || Math.abs(e.getRawY()-pressY)>slop) {
+                    handler.removeCallbacks(settingsShortcut);
                 }
-                boolean handled = super.dispatchTouchEvent(e);
+                super.dispatchTouchEvent(e);
                 if (action == MotionEvent.ACTION_CANCEL || action == MotionEvent.ACTION_UP) {
                     holding = false;
                     if (expanded) scheduleClose();
                 }
-                return handled;
+                return true; // Include the case around the controls.
             }
         };
         measureScreen();
@@ -159,12 +184,24 @@ public final class EdgeService extends Service implements SharedPreferences.OnSh
     private boolean landscape() { return screenWidth>available; }
 
     private void showHandle() {
+        handler.removeCallbacks(settingsShortcut);
         root.removeAllViews();
         int bar=d(22), height=d(look.handleHeight());
         EdgeHandle handle=new EdgeHandle(window,new EdgeHandle.Host() {
             private TextView bubble;
             private int start=top();
             @Override public void open() { expand(); }
+            @Override public void slideAcross(int dx,boolean save) {
+                int span=Math.max(0,screenWidth-bar);
+                int x=Math.max(0,Math.min(span,(right()?span:0)+dx));
+                if(!save) {
+                    applyPosition(x,start);
+                    return;
+                }
+                boolean destination=x*2>=span;
+                if(destination==right()) position(bar,height,start,0);
+                else prefs.edit().putBoolean(RIGHT,destination).apply();
+            }
             @Override public void move(int dy,boolean save) {
                 position(bar,height,Math.max(d(8),Math.min(limit()+d(8),start+dy)),0);
                 if(save) {

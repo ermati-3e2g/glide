@@ -2,7 +2,7 @@
 
 Change the volume or dim the screen without leaving the app you’re using. Glide sits on either edge of your screen. Swipe the handle for a quick adjustment, or tap to open a panel you can make your own.
 
-**[Download Glide 1.10 for Android](https://github.com/ermati-3e2g/glide/releases/download/v1.10/Glide-release.apk)** · [Release notes](https://github.com/ermati-3e2g/glide/releases/tag/v1.10) · Android 13 and up
+**[Download Glide 1.11 for Android](https://github.com/ermati-3e2g/glide/releases/download/v1.11/Glide-release.apk)** · [Release notes](https://github.com/ermati-3e2g/glide/releases/tag/v1.11) · Android 13 and up
 
 ## Light by day, dark by night
 
@@ -49,6 +49,9 @@ Prefer a quieter panel? Pair **Minimal** with the **Classic** case, hide the per
 2. Turn on **Edge controls** and choose a side. **Drag the center dot** up or down to move the handle. For precise placement, open **Position → Handle height** and set portrait and landscape separately.
 3. Start a swipe **above the dot** for volume or **below it** for brightness. Swipe up to increase, down to decrease. These are the defaults. In **Gestures**, assign either part to Volume, Brightness, Move or Off.
 4. Tap the handle to open the panel. Drag a slider, or tap above or below its current level for a single step.
+5. **Long press the handle or open panel** to go straight to Glide settings. Keep your finger still until Glide opens.
+
+Changing hands? Drag the handle sideways past the middle of the screen and let go. It snaps to the other edge at the same height. Release before the middle to put it back. To keep the handle on one side, turn off **Gestures → Drag to switch edges**. You can still drag the dot up and down.
 
 Want more room for swipes? Choose **Customize → Size → Long**. **Gestures → Show gesture demo** walks you through your shortcuts without changing any levels.
 
@@ -90,13 +93,17 @@ Choose **Presets → Save current setup** and give your design a name. To save c
 - **Export all** backs up your saved presets to `Glide-backup.json`. Keep a copy outside Glide before reinstalling.
 - **Import** lets you review a file before adding it. Tap **Apply** on the design you want. Use Glide 1.10 or later for theme, button size and haptic preferences.
 
-Presets include the colors a design uses, opacity, gestures, controls and positions. The rest of your swatches, live levels, permissions and startup preferences stay on your device. Glide skips identical copies and numbers different designs that share a name.
+Presets include the colors a design uses, opacity, gestures, controls and positions. Use Glide 1.11 or later to share the edge switching preference. The rest of your swatches, live levels, Android brightness mode, permissions and startup preferences stay on your device. Glide skips identical copies and numbers different designs that share a name.
 
 ## Everyday use
 
 The home preview follows changes made with your device’s controls. **Start after restart** brings the handle back after the first unlock. Android can delay startup when background activity is restricted.
 
-Glide works offline and uses a foreground service to keep the handle available. Some apps set their own brightness or hide overlays on protected screens. On older Android versions, you may need to turn off adaptive brightness to adjust it manually.
+**Brightness feels slow?** Android can gradually fade toward the level you choose or change it again as the light around you changes. For faster manual control, turn off **Panel controls → Adaptive brightness** on Glide’s home screen. This changes the Android setting across all apps. Switch it back on whenever you want automatic adjustments.
+
+If swiping does nothing, check that **Gestures** assigns **Brightness** to the half you’re using. The center dot moves the handle. Some apps set their own brightness or hide overlays on protected screens. On older Android versions, manual mode may be required.
+
+Glide works offline and uses a foreground service to keep the handle available.
 
 <details>
 <summary>Build and test Glide</summary>
@@ -113,7 +120,7 @@ For a personal signed build on Windows, first build the debug APK to populate th
 
 Updates require the same signing key as the installed copy. The script keeps signing files in `%USERPROFILE%\.android\GlideRelease`. Windows protects the password for the current account and machine. Back up the key and password securely before changing computers.
 
-Glide 1.10 was checked on a Pixel 7 and a Galaxy tablet. A separate Android preview rendered 3,276 layouts across all 39 sliders and 42 cases at two sizes. Another 720 layout checks covered screen height, button size and placement. The preview also checked theme selection, the trombone slide, case motion and preset export and import.
+Glide 1.11 was checked on a Pixel 7 and a Galaxy tablet. Checks included switching edges in both directions, releasing early, opening settings from the handle and panel, and adjusting brightness. Earlier preview tests rendered 3,276 layouts across all 39 sliders and 42 cases at two sizes. Another 720 layout checks covered screen height, button size and placement.
 
 For hands-on checks, use **Try fullscreen and rotation** and **Show gesture demo**. The fullscreen panel changes actual levels. The demo uses simulated input.
 

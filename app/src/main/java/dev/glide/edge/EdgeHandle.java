@@ -12,6 +12,7 @@ final class EdgeHandle extends View {
     interface Host {
         void open();
         void move(int delta,boolean save);
+        void slideAcross(int delta,boolean save);
         void readout(boolean light,int value);
         void endSwipe();
     }
@@ -24,7 +25,7 @@ final class EdgeHandle extends View {
     private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
     private float downX,downY,origin;
     private int action,limit,initial,last;
-    private boolean active,drag,blocked;
+    private boolean active,drag,blocked,across;
 
     EdgeHandle(Context c,Host host,Look look,Levels levels,boolean right,float opacity) {
         super(c);
@@ -36,7 +37,8 @@ final class EdgeHandle extends View {
         slop=ViewConfiguration.get(c).getScaledTouchSlop();
         setClickable(true);
         setContentDescription("Open Glide. Upper swipe "+Look.SWIPES[look.upper]+
-                ". Lower swipe "+Look.SWIPES[look.lower]+". Drag the center grip or hold to move.");
+                ". Lower swipe "+Look.SWIPES[look.lower]+". Drag the center dot to move. Hold for settings."+
+                (look.transfer?" Drag across the screen to switch sides.":""));
     }
     private int d(float n) { return dp(getContext(),n); }
 
@@ -58,13 +60,11 @@ final class EdgeHandle extends View {
         p.setAlpha(Math.round(a*255));
         c.drawCircle(x,mid,d(active && action==2?4.5f:3.2f),p);
     }
-    private final Runnable relocate=()->{
-        if(!active||drag) return;
-        drag=true;
-        action=2;
-        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
-        invalidate();
-    };
+    @Override protected void onSizeChanged(int w,int h,int oldW,int oldH) {
+        super.onSizeChanged(w,h,oldW,oldH);
+        setSystemGestureExclusionRects(look.transfer
+                ?java.util.List.of(new Rect(0,0,w,h)):java.util.List.of());
+    }
 
     @Override public boolean performClick() {
         super.performClick();
@@ -79,17 +79,21 @@ final class EdgeHandle extends View {
             float offset=e.getY()-getHeight()/2f;
             float grip=Math.min(d(13),getHeight()*.16f);
             action=Math.abs(offset)<=grip?2:offset<0?look.upper:look.lower;
-            active=true; drag=blocked=false;
-            postDelayed(relocate,ViewConfiguration.getLongPressTimeout());
+            active=true; drag=blocked=across=false;
             invalidate();
             return true;
         }
         if(!active) return true;
         boolean cancel=type==MotionEvent.ACTION_CANCEL||type==MotionEvent.ACTION_POINTER_DOWN;
-        float dy=e.getRawY()-downY;
-        if(!cancel && !drag && Math.abs(dy)>slop) {
-            removeCallbacks(relocate);
+        float dx=e.getRawX()-downX,dy=e.getRawY()-downY;
+        if(!cancel && !drag && Math.max(Math.abs(dx),Math.abs(dy))>slop) {
             drag=true;
+            // Lock to the first deliberate direction. An ignored sideways drag
+            // must never turn into a tap or a brightness/volume adjustment.
+            if(Math.abs(dx)>Math.abs(dy)) {
+                across=look.transfer && (right?dx<0:dx>0);
+                action=across?2:3;
+            }
             if(action==2) performHapticFeedback(HapticFeedbackConstants.GESTURE_START);
             if(action<2) {
                 boolean light=action==1;
@@ -99,15 +103,16 @@ final class EdgeHandle extends View {
             }
         }
         if(!cancel && drag) {
-            if(action==2) host.move(Math.round(dy),type==MotionEvent.ACTION_UP);
+            if(across) host.slideAcross(Math.round(dx),type==MotionEvent.ACTION_UP);
+            else if(action==2) host.move(Math.round(dy),type==MotionEvent.ACTION_UP);
             else if(action<2 && !blocked) adjust(e.getRawY());
         }
         if(type==MotionEvent.ACTION_UP||cancel) {
             active=false;
-            removeCallbacks(relocate);
             invalidate();
             if(drag && action<2) host.endSwipe();
-            if(cancel && drag && action==2) host.move(0,false);
+            if(cancel && across) host.slideAcross(0,false);
+            else if(cancel && drag && action==2) host.move(0,false);
             if(!cancel&&!drag&&Math.abs(e.getRawX()-downX)<2*slop) performClick();
         }
         return true;
@@ -129,7 +134,6 @@ final class EdgeHandle extends View {
     }
 
     @Override protected void onDetachedFromWindow() {
-        removeCallbacks(relocate);
         active=false;
         super.onDetachedFromWindow();
     }

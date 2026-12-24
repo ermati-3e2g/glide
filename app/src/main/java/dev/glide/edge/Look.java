@@ -7,9 +7,10 @@ final class Look {
     static final String DAY="day", BACK="railPaint", KEY="keyPaint", BUTTON="buttonShape";
     static final String FOLLOW_SYSTEM="followSystem";
     static final String HAPTICS="haptics", KEY_SCALE="buttonScale";
+    static final String TRANSFER="edgeTransfer";
     static final int MIN_BUTTON=70, MAX_BUTTON=145;
     final int keyPercent;
-    final boolean haptics;
+    final boolean haptics, transfer;
 
     // Keep the original day flag for existing installations and saved presets.
     static boolean isDay(SharedPreferences prefs,Configuration config) {
@@ -161,6 +162,7 @@ final class Look {
         button=prefs.getInt(BUTTON,0);
         keyPercent=Math.max(MIN_BUTTON,Math.min(MAX_BUTTON,prefs.getInt(KEY_SCALE,100)));
         haptics=prefs.getBoolean(HAPTICS,false);
+        transfer=prefs.getBoolean(TRANSFER,true);
         palette=design==null?prefs.getInt(PALETTE,0):design.palette;
         volumeInk=design==null?prefs.getInt(VOLUME_INK,0):0;
         lightInk=design==null?prefs.getInt(LIGHT_INK,0):0;

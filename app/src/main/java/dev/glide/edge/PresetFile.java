@@ -98,7 +98,7 @@ final class PresetFile {
             String key = reader.nextName();
             require(!settings.containsKey(key));
             switch (key) {
-                case DAY, FOLLOW_SYSTEM, HAPTICS, NUMBERS, AUDIO, DISPLAY, MUTE, PLAY, SKIP, PIN, EdgeService.RIGHT -> {
+                case DAY, FOLLOW_SYSTEM, HAPTICS, TRANSFER, NUMBERS, AUDIO, DISPLAY, MUTE, PLAY, SKIP, PIN, EdgeService.RIGHT -> {
                     require(reader.peek() == JsonToken.BOOLEAN);
                     settings.put(key, reader.nextBoolean());
                 }

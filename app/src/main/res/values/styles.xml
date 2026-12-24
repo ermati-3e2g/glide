@@ -1,5 +1,6 @@
 <resources>
     <string name="haptics">Haptic feedback</string>
+    <string name="adaptive">Adaptive brightness</string>
     <string name="live_levels">Volume %1$d%%\u2003·\u2003Brightness %2$d%%</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
@@ -12,7 +13,8 @@
         <item name="android:windowLightNavigationBar">true</item>
     </style>
     <string name="stay_open">Keep open until I tap the grip</string>
-    <string name="swipe_hint">Tap to open. Drag the center dot to move.\nUpper half · %1$s\u2003|\u2003Lower half · %2$s</string>
+    <string name="edge_transfer">Drag to switch edges</string>
+    <string name="swipe_hint">Tap to open. Hold for settings. Drag the dot to move.\nUpper half · %1$s\u2003|\u2003Lower half · %2$s</string>
     <string name="light_value">Brightness %1$d%%</string>
     <string name="audio_value">Volume %1$d%%</string>
     <string name="show_percentages">Show percentages</string>

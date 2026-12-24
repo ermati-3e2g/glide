@@ -25,6 +25,24 @@ final class Levels implements Rail.Source {
 
     boolean canAdjustLight() { return Settings.System.canWrite(context); }
 
+    boolean adaptive() {
+        return getInt(context.getContentResolver(),SCREEN_BRIGHTNESS_MODE,SCREEN_BRIGHTNESS_MODE_MANUAL)
+                ==SCREEN_BRIGHTNESS_MODE_AUTOMATIC;
+    }
+
+    // Only changed by an explicit tap in settings. Gestures and presets never
+    // change the device's brightness mode, even if adaptive changes ramp slowly.
+    void setAdaptive(boolean enabled) {
+        try {
+            if (canAdjustLight() && putInt(context.getContentResolver(),SCREEN_BRIGHTNESS_MODE,
+                    enabled?SCREEN_BRIGHTNESS_MODE_AUTOMATIC:SCREEN_BRIGHTNESS_MODE_MANUAL)
+                    && adaptive()==enabled) return;
+        } catch (SecurityException | IllegalArgumentException | UnsupportedOperationException ignored) {
+            // Device policy may prevent mode changes even with WRITE_SETTINGS.
+        }
+        fail("Change adaptive brightness in Android display settings");
+    }
+
     @Override public int max(boolean light) {
         return light ? 100 : Math.max(1, audio.getStreamMaxVolume(STREAM_MUSIC));
     }
@@ -54,8 +72,8 @@ final class Levels implements Rail.Source {
                 displays.setBrightness(Display.DEFAULT_DISPLAY, level, DisplayManager.BRIGHTNESS_UNIT_PERCENTAGE);
             } else {
                 var resolver = context.getContentResolver();
-                if (getInt(resolver, SCREEN_BRIGHTNESS_MODE, 0) == SCREEN_BRIGHTNESS_MODE_AUTOMATIC) {
-                    return fail("Turn off adaptive brightness to adjust this older Android version");
+                if (adaptive()) {
+                    return fail("Turn off Adaptive brightness in Glide to adjust this display");
                 }
                 int raw = 1 + Math.round(254f * level * level / 10000f);
                 if (!putInt(resolver, SCREEN_BRIGHTNESS, raw)) return fail("Brightness unavailable");

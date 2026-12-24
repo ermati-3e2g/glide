@@ -16,6 +16,10 @@ import static dev.glide.edge.EdgeService.*;
 
 public final class MainActivity extends SettingsPage {
     private LinearLayout accessGroup;
+    private LinearLayout edgeChoices;
+    private final SharedPreferences.OnSharedPreferenceChangeListener edgeChanged=(store,key)->{
+        if(RIGHT.equals(key)) renderPreview();
+    };
     private Landscape scene;
     private FrameLayout preview;
     private Panel panel;
@@ -34,7 +38,7 @@ public final class MainActivity extends SettingsPage {
             preview.postDelayed(this,250);
         }
     };
-    private Switch toggle;
+    private Switch toggle,adaptive;
     private TextView status, overlay, brightness, percent, gestureHelp;
     private SeekBar handleOpacity;
     @Override int maxWidth() { return expandedWidth()?1320:510; }
@@ -195,6 +199,21 @@ public final class MainActivity extends SettingsPage {
         controls.setPadding(d(17),d(5),d(16),d(5));
         control(controls,Look.AUDIO,"Media volume",true);
         control(controls,Look.DISPLAY,"Brightness",true);
+        adaptive=new Switch(this);
+        adaptive.setText(R.string.adaptive);
+        adaptive.setTextSize(16);
+        adaptive.setTextColor(WHITE);
+        adaptive.setMinHeight(d(50));
+        adaptive.setSwitchMinWidth(d(54));
+        adaptive.setOnClickListener(v->{
+            if(levels.canAdjustLight()) levels.setAdaptive(adaptive.isChecked());
+            else access(Settings.ACTION_MANAGE_WRITE_SETTINGS);
+            adaptive.setChecked(levels.adaptive());
+        });
+        controls.addView(adaptive,MATCH_PARENT,WRAP_CONTENT);
+        TextView response=label("This changes Android’s setting for all apps. Turn it off for faster manual adjustments. When on, Android can fade or override changes.",13,SOFT,false);
+        response.setPadding(0,0,0,d(14));
+        controls.addView(response);
         View dividerLine=new View(this);
         dividerLine.setBackgroundColor(0x24ffffff);
         controls.addView(dividerLine,MATCH_PARENT,1);
@@ -209,7 +228,8 @@ public final class MainActivity extends SettingsPage {
         LinearLayout options=stack(false);
         options.setPadding(d(16),d(14),d(16),d(12));
         options.setBackground(round(this,SURFACE,24));
-        options.addView(choices(RIGHT,new String[]{"Left edge","Right edge"},prefs.getBoolean(RIGHT,true)?1:0));
+        edgeChoices=choices(RIGHT,new String[]{"Left edge","Right edge"},prefs.getBoolean(RIGHT,true)?1:0);
+        options.addView(edgeChoices);
         LinearLayout line2=stack(true);
         line2.setPadding(d(3),d(16),d(3),0);
         line2.addView(label("Handle opacity",16,WHITE,true),weight());
@@ -261,11 +281,13 @@ public final class MainActivity extends SettingsPage {
 
     @Override protected void onResume() {
         super.onResume();
+        prefs.registerOnSharedPreferenceChangeListener(edgeChanged);
         renderPreview();
         update();
     }
 
     @Override protected void onPause() {
+        prefs.unregisterOnSharedPreferenceChangeListener(edgeChanged);
         preview.removeCallbacks(refresh);
         super.onPause();
     }
@@ -278,6 +300,7 @@ public final class MainActivity extends SettingsPage {
     private void renderPreview() {
         Look look=new Look(prefs,day);
         boolean right=prefs.getBoolean(RIGHT,true);
+        highlight(edgeChoices,right?1:0);
         scene.apply(look,right,false);
         if(panel!=null) preview.removeView(panel.view);
         panel=new Panel(this,levels,look,right,Integer.MAX_VALUE);
@@ -314,6 +337,7 @@ public final class MainActivity extends SettingsPage {
         status.setTextColor(on?MINT:SOFT);
         state(overlay,allowed);
         state(brightness,light);
+        adaptive.setChecked(levels.adaptive());
     }
 
     private void control(LinearLayout parent,String key,String title,boolean slider) {
@@ -385,7 +409,6 @@ public final class MainActivity extends SettingsPage {
                     return;
                 } else if (key.equals(RIGHT)) {
                     prefs.edit().putBoolean(RIGHT,selected==1).apply();
-                    renderPreview();
                 } else prefs.edit().putInt(TIME,new int[]{2,3,5}[selected]).apply();
                 highlight(row,selected);
             });

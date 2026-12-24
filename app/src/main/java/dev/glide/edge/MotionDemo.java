@@ -105,7 +105,7 @@ final class MotionDemo {
                 index==2?"Tap to open":"Drag the center dot";
         title.setText(heading);
         caption.setText(index==2?"Tap either half to open the panel.":index==3?
-                "Drag the dot along the edge. You can also hold either end, then drag.":action==2?
+                (look.transfer?"Drag up or down to move. Drag across the screen to switch sides.":"Drag the dot up or down along the edge."):action==2?
                 "Drag vertically from this half to reposition the handle.":action==3?
                 "This half has no swipe action. Tap or hold still works.":
                 "Start on the highlighted half. Slide up to increase or down to decrease. Lift to finish.");

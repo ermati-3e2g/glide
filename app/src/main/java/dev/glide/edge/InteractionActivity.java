@@ -15,6 +15,7 @@ public final class InteractionActivity extends SettingsPage {
     private View map;
     private SeekBar horizontal,vertical,handleHeight;
     private final SharedPreferences.OnSharedPreferenceChangeListener sync=(store,key)->{
+        if(EdgeService.RIGHT.equals(key)) { render(); return; }
         if(!position) return;
         if(handleHeight!=null && (EdgeService.HEIGHT.equals(key) || "landHeight".equals(key))) {
             handleHeight.setProgress(handleValue());
@@ -31,7 +32,6 @@ public final class InteractionActivity extends SettingsPage {
         super.onCreate(saved);
         position=getIntent().getIntExtra("page",0)==1;
         wide=getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;
-        render();
     }
 
     private void render() {
@@ -95,12 +95,21 @@ public final class InteractionActivity extends SettingsPage {
         select(SWIPES,look.lower,i->prefs.edit().putInt(BOTTOM,i).apply());
         add(percentBar("Swipe sensitivity",50,200,look.speed,accent,
                 n->prefs.edit().putInt(SPEED,n).apply()),24);
-        add(label("Higher sensitivity takes less movement. Tap to open the panel. Hold until the handle responds, then drag to move it.",14,SOFT,false),0);
+        add(label("Higher sensitivity takes less movement. Tap to open the panel. Long press the handle or panel to open Glide settings.",14,SOFT,false),0);
+        Switch transfer=new Switch(this);
+        transfer.setText(R.string.edge_transfer);
+        transfer.setTextSize(16);
+        transfer.setTextColor(WHITE);
+        transfer.setMinHeight(d(52));
+        transfer.setChecked(look.transfer);
+        transfer.setOnClickListener(v->prefs.edit().putBoolean(TRANSFER,transfer.isChecked()).apply());
+        add(transfer,12);
+        add(label("Drag sideways from anywhere on the handle. Release past the middle of the screen to switch sides. Your handle height stays the same.",14,SOFT,false),0);
         add(percentBar("Handle opacity",12,100,prefs.getInt(EdgeService.OPACITY,40),accent,
                 n->prefs.edit().putInt(EdgeService.OPACITY,n).apply()),18);
         add(label("Swipe actions are independent of the sliders shown in the panel.",13,SOFT,false),0);
         TextView reset=action("Reset gestures");
-        reset.setOnClickListener(v->{prefs.edit().remove(TOP).remove(BOTTOM).remove(SPEED).apply(); render();});
+        reset.setOnClickListener(v->{prefs.edit().remove(TOP).remove(BOTTOM).remove(SPEED).remove(TRANSFER).apply(); render();});
         add(reset,16);
     }
 
@@ -200,10 +209,8 @@ public final class InteractionActivity extends SettingsPage {
 
     @Override protected void onResume() {
         super.onResume();
-        if(position) {
-            render();
-            prefs.registerOnSharedPreferenceChangeListener(sync);
-        }
+        render();
+        prefs.registerOnSharedPreferenceChangeListener(sync);
     }
 
     @Override protected void onPause() {
