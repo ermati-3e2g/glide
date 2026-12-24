@@ -2,6 +2,18 @@
 
 Glide puts a pair of vertical sliders on the left or right edge of an Android phone. It uses native Android views and a foreground service. No Flutter installation, account, network connection or ongoing ADB connection is needed.
 
+## Install
+
+Download [Glide 1.4 for Android](https://github.com/ermati-3e2g/glide/releases/tag/v1.4) from GitHub Releases. It requires Android 13 or later. Install the signed APK, open Glide and grant its two permissions in Android Settings.
+
+## Screenshots
+
+| Customize the floating controls | Learn the handle gestures |
+| --- | --- |
+| <img src="docs/images/customize.png" width="320" alt="Glide Customize screen with a Hi-Fi panel preview and nine slider styles"> | <img src="docs/images/gesture-demo.png" width="320" alt="Glide gesture demo showing how to tap the handle to open the panel"> |
+
+The screenshots show Glide’s built-in previews with sample values. Android’s status and navigation bars are cropped out.
+
 ## Use
 
 1. Open Glide. Grant **Display over other apps** for the handle and **Modify system settings** for screen brightness. If Android opens a list, select **Glide**. The access section disappears once both are allowed.
@@ -30,7 +42,7 @@ Under **Customize → Case**, choose Classic, Arch, Cut, Radio, Pocket or Synth,
 
 On the home screen, enable media volume, brightness or both. Keep at least one slider enabled. To hide the whole panel, turn off **Edge controls**. Mute, play/pause and previous/next are optional. Playback commands go to the media app chosen by Android. Their availability depends on that app and its current session.
 
-**Try fullscreen and rotation** opens an immersive landscape illustration. **Rotate** cycles through orientations on the Pixel without changing system rotation settings. The floating controls here are real. Portrait and landscape remember separate handle heights. Changing orientation closes an open panel. Glide respects the system's cutout and gesture insets. Apps can [hide overlays](https://developer.android.com/reference/android/view/Window#setHideOverlayWindows(boolean)) on protected screens.
+**Try fullscreen and rotation** opens an immersive landscape illustration. **Rotate** cycles through orientations without changing system rotation settings. The floating controls here are real. Portrait and landscape remember separate handle heights. Changing orientation closes an open panel. Glide respects the system's cutout and gesture insets. Apps can hide overlays on protected screens. [Android overlay behavior](https://developer.android.com/reference/android/view/Window#setHideOverlayWindows(boolean))
 
 ## Customize
 
@@ -70,7 +82,7 @@ The debug APK is in `app/build/outputs/apk/debug/app-debug.apk`. It is signed wi
 
 ### Signed release on Windows
 
-The Pixel uses `dev.glide.edge.release`. The development copy uses `dev.glide.edge` and can remain disabled to keep just one handle. To build a signed update in PowerShell 7 on this PC, run the following from the project root.
+The release uses `dev.glide.edge.release`. The development copy uses `dev.glide.edge` and can remain disabled to keep just one handle. To build a signed update in PowerShell 7, run the following from the project root.
 
 ```powershell
 .\build-release.ps1
@@ -101,3 +113,7 @@ For repeat testing, use these checks.
 - In Customize, test a drag on each preview. Confirm both device levels remain unchanged. Check the same style and size appear in the overlay after leaving the preview.
 - Check both outside dismissal and the selected timeout. A continuous drag should suspend the timeout.
 - Turn edge controls off and verify that the window and foreground service disappear.
+
+## AI use disclosure
+
+OpenAI Codex assisted with interface design, source code, test tooling, and documentation. The project owner directed the feature and release decisions. The device checks above describe what was exercised.
