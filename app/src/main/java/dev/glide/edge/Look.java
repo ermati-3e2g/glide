@@ -16,18 +16,22 @@ final class Look {
     static final String POSITION="placement", PIN="stayOpen", TOP="upperSwipe", BOTTOM="lowerSwipe", SPEED="speed";
     static final String[] SWIPES={"Volume","Brightness","Move","Off"};
     static final int FOLLOW=0, FIXED=1, FLOAT=2;
+    static final String[] BUTTONS={"Round","Square","Icons","Keycap","Record","Marquee",
+            "Pixel","Hex","Glass","Dial","Flower","Ticket"};
     // Positions are persisted in presets. Append new choices to each list.
+    static final int CLASSIC=0, RADIO=3, POCKET=4;
     static final int STUDIO=6, KITTY=7, BOT=8, DIVER=9, CABINET=10, DECO=11;
     static final int MISSION=12, AQUARIUM=13, FORGE=14, COTTAGE=15, NOTEBOOK=16;
     static final int HIVE=17, PAGODA=18, AIRSHIP=19, BENTO=20, DENIM=21;
     static final int MARINER=22, WINDOW=23, CONCERT=24, MACHINE=25, TERMINAL=26;
     static final int GIFT=27, LAB=28, FAN=29, CAMERA=30, JUKEBOX=31;
     static final int BRASS=32, AMP=33, KIT=34, ORCHESTRA=35;
+    static final int LAGOON=36, PANDA=37, POP=38, COSMOS=39, REWIND=40, ATLAS=41;
     static final String[] CASES={"Classic","Arch","Cut","Radio","Pocket","Synth",
             "Studio","Kitty","Bot","Diver","Cabinet","Deco",
             "Mission","Aquarium","Forge","Cottage","Notebook","Hive","Pagoda","Airship","Bento","Denim",
             "Mariner","Window","Concert","Machine","Terminal","Gift","Lab","Fan","Camera","Jukebox",
-            "Brass","Amp","Kit","Orchestra"};
+            "Brass","Amp","Kit","Orchestra","Lagoon","Panda","Pop","Cosmos","Rewind","Atlas"};
     static final String[] PAINTS={"Auto","Ink","Plum","Ocean","Pine","Rust","Clay","Pearl",
             "Cobalt","Rose","Moss","Butter","Lagoon","Grape","Cherry","Graphite"};
     static final int[] TINTS={0xff131b23,0xff070912,0xff523968,0xff235279,0xff19594e,0xff8e4033,0xffbf8770,0xffdedbd1,
@@ -76,6 +80,15 @@ final class Look {
         }
     }
     static final Design[] DESIGNS={
+            new Design("Mixtape",TAPE,12,REWIND,7,1),
+            new Design("Stargazer",ORBIT,16,COSMOS,8,1),
+            new Design("Panda pals",PALS,8,PANDA,7,4),
+            new Design("High tide",RIPPLE,15,LAGOON,12,3),
+            new Design("Kapow",COMIC,5,POP,2,8),
+            new Design("Summit",MATERIAL,17,ATLAS,4,1),
+            new Design("Quiet",MINIMAL,10,CLASSIC,15,1),
+            new Design("FM stereo",DECK,4,RADIO,15,1),
+            new Design("Extra life",PIXEL,9,POCKET,8,1),
             new Design("Brass band",TROMBONE,13,BRASS,3,1),
             new Design("Unplugged",GUITAR,7,AMP,5,15),
             new Design("Drum solo",DRUMS,16,KIT,13,1),

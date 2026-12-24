@@ -52,7 +52,7 @@ final class IllustratedRail extends Illustration {
             case SAKURA -> sakura(c,y,base,kick);
             case FILM -> film(c,y,base);
             case LAVA_LAMP -> lava(c,y,base,kick);
-            case TROMBONE -> trombone(c,y,base,kick);
+            case TROMBONE -> trombone(c,h,value,kick);
             case GUITAR -> guitar(c,y,base,kick);
             case DRUMS -> drums(c,y,base,kick);
             case VIOLIN -> violin(c,y,base,kick);
@@ -226,24 +226,60 @@ final class IllustratedRail extends Illustration {
         box(c,23,y+6,31,y+15,2,NIGHT);
     }
 
-    private void trombone(Canvas c,float y,float b,float k) {
-        // The U-shaped slide travels inside a pair of brass sleeves.
+    // The moving hand brace is also the tap-to-step boundary in Rail.
+    static float slideGrip(float height,float value) {
+        return 35+(1-value)*(height-76)*.46f;
+    }
+
+    private void trombone(Canvas c,float height,float value,float kick) {
+        float travel=(height-76)*.46f;
+        float bell=31+(height-76)*.33f;
+        int shadow=0xffb16a26, silver=0xffc6d5df;
+        // Mouthpiece, fixed inner slide, rear tuning crook and bell section.
         for(int x=9;x<=25;x+=16) {
-            line(c,x,y,x,b+7,4,color);
-            line(c,x-1,y,x-1,b+6,1,PAPER);
-            line(c,x,b-14,x,b+7,6,0xffc07a31);
-            line(c,x,b-15,x,b-12,7,GOLD);
+            line(c,x,18,x,36+travel,2.8f,silver);
+            line(c,x-.6f,18,x-.6f,36+travel,.9f,WHITE);
         }
-        arc(c,17,y,8,9,180,180,4,color);
-        line(c,8,y+4,26,y+4,3,GOLD);
-        box(c,12,y,22,y+8,3,RED);
-        arc(c,33,b+6,8,10,0,180,5,GOLD);
-        line(c,41,38,41,b+6,5,GOLD);
-        line(c,25,b-4,40,b-4,3,GOLD);
-        box(c,3,b+8,15,b+13,2,color);
-        shape(c,color,29,26,53,26,45,42,43,55,39,55,37,42);
-        oval(c,41,26,12,5,GOLD); oval(c,41,26,9,3,0xff8c4822);
-        for(int i=-1;i<=1;i++) line(c,41+5*i,16,41+8*i,11-3*k,2,color);
+        shape(c,silver,4,13,14,13,10,21,8,21);
+        line(c,4,13,14,13,2.4f,PAPER);
+        line(c,9,25,25,25,2.6f,GOLD);
+        line(c,25,15,25,27,4,GOLD);
+        arc(c,33,15,8,9,180,180,4,GOLD);
+        arc(c,33,15,8,9,202,112,1,PAPER);
+        line(c,25,20,41,20,2,GOLD);
+        line(c,41,15,41,bell-4,4.2f,GOLD);
+        line(c,40,15,40,bell-4,1,PAPER);
+        path.rewind();
+        path.moveTo(39,bell-25);
+        path.cubicTo(38,bell-10,37,bell-6,30,bell);
+        path.lineTo(52,bell);
+        path.cubicTo(45,bell-6,44,bell-10,43,bell-25);
+        path.close();
+        pen.setColor(GOLD);
+        c.drawPath(path,pen);
+        line(c,40,bell-14,37,bell-4,1.5f,PAPER);
+        oval(c,41,bell,11.5f,4.5f,GOLD);
+        oval(c,41,bell,9.5f,3,shadow);
+        oval(c,41,bell-.6f,6,1.9f,0xff71341b);
+        // The complete outer slide translates without changing its length.
+        c.save();
+        c.translate(0,slideGrip(height,value));
+        float bend=(height-76)*.54f-3;
+        arc(c,17,bend,8,8,0,180,5,shadow);
+        arc(c,17,bend,8,8,0,180,3.5f,color);
+        for(int x=9;x<=25;x+=16) {
+            line(c,x,-3,x,bend,5,shadow);
+            line(c,x,-3,x,bend,3.5f,color);
+            line(c,x-.8f,0,x-.8f,bend,.9f,WHITE);
+            box(c,x-3.4f,-5,x+3.4f,2,1,GOLD);
+            line(c,x-2,-4,x+2,-4,1,PAPER);
+        }
+        line(c,9,0,25,0,4,color);
+        box(c,12,-3,22,3,2,0xff6f3224);
+        for(int x=14;x<=20;x+=3) line(c,x,-2,x,2,1,GOLD);
+        c.restore();
+        if(kick>.02f) for(int i=-1;i<=1;i++)
+            line(c,41+i*5,bell+8,41+i*7,bell+8+5*kick,1.5f,color);
     }
 
     private void guitar(Canvas c,float y,float b,float k) {

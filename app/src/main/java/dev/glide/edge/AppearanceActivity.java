@@ -37,6 +37,7 @@ public final class AppearanceActivity extends SettingsPage {
     private TextView done,mode,amount;
     private Switch numbers;
     private SeekBar scale;
+    private static final int LOOKS=0, SLIDER=1, PALETTES=2, DIMENSIONS=3, HOUSING=4;
     private int page;
     private boolean wide;
 
@@ -102,7 +103,7 @@ public final class AppearanceActivity extends SettingsPage {
         info.setGravity(Gravity.CENTER);
         info.setPadding(0,d(7),0,d(10));
         stage.addView(info);
-        tabs=choices("tab",new String[]{"Styles","Colors","Size","Case","Looks"});
+        tabs=choices("tab",new String[]{"Looks","Slider","Colors","Size","Case"});
         settings.setPadding(0,wide?d(6):0,0,0);
         settings.addView(tabs);
         options=new ScrollView(this);
@@ -117,7 +118,7 @@ public final class AppearanceActivity extends SettingsPage {
         super.onCreate(saved);
         levels=new Levels(this);
         sample.sync(levels);
-        page=saved==null?0:saved.getInt("tab",0);
+        page=saved==null?LOOKS:saved.getInt("tab",LOOKS);
         preview.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{
             if (r-l!=or-ol||b-t!=ob-ot) fitPreview();
         });
@@ -135,8 +136,9 @@ public final class AppearanceActivity extends SettingsPage {
         done.setTextColor(accent);
         highlight(tabs,page,accent);
         body.removeAllViews();
-        if(page<2) {
-            if(page==1) {
+        if(page==SLIDER || page==PALETTES) {
+            TextView jump=action("Media button styles ↓");
+            if(page==PALETTES) {
                 add(label("Custom colors",16,WHITE,true),5);
                 LinearLayout pair=stack(true);
                 var first=weight();
@@ -144,19 +146,21 @@ public final class AppearanceActivity extends SettingsPage {
                 pair.addView(pick("Volume",VOLUME_INK,look.color(false)),first);
                 pair.addView(pick("Brightness",LIGHT_INK,look.color(true)),weight());
                 add(pair,8);
+                add(jump,8);
                 add(label("Choose a palette to replace both colors.",13,SOFT,false),8);
             }
             grid(look);
-            if(page==1) {
+            if(page==PALETTES) {
                 paints("Slider background",BACK,look.back,look.track(0xff192838),accent);
                 paints("Media buttons",KEY,look.key,look.keyColor(),accent);
-                LinearLayout shapes=choices(BUTTON,new String[]{"Round","Square","Icons"});
-                highlight(shapes,look.button,accent);
-                add(shapes,8);
+                View heading=label("Media button style",16,WHITE,true);
+                add(heading,16);
+                jump.setOnClickListener(v->options.smoothScrollTo(0,heading.getTop()));
+                buttonStyles(look,accent);
             }
         }
-        else if(page==2) sizeSettings(look);
-        else if(page==3) caseSettings(look);
+        else if(page==DIMENSIONS) sizeSettings(look);
+        else if(page==HOUSING) caseSettings(look);
         else designs(look);
         TextView reset=action("Restore original look");
         reset.setOnClickListener(v->{
@@ -169,12 +173,57 @@ public final class AppearanceActivity extends SettingsPage {
         render(look,play);
     }
 
+    private void buttonStyles(Look look,int accent) {
+        if(look.buttons()==0)
+            add(label("Enable playback or mute under Panel controls on the home screen to show these buttons.",13,SOFT,false),6);
+        int cols=expandedWidth()?4:3;
+        for(int i=0;i<BUTTONS.length;i+=cols) {
+            LinearLayout row=stack(true);
+            add(row,7);
+            for(int j=i;j<Math.min(i+cols,BUTTONS.length);j++) {
+                final int style=j;
+                boolean active=look.button==style;
+                LinearLayout tile=stack(false);
+                tile.setGravity(Gravity.CENTER);
+                tile.setSelected(active);
+                tile.setContentDescription(BUTTONS[style]+" media buttons");
+                tile.setPadding(d(3),d(6),d(3),d(7));
+                var frame=round(this,active?TRACK:SURFACE,16);
+                if(active) frame.setStroke(d(1.5f),accent);
+                tile.setBackground(frame);
+                View sample=new View(this) {
+                    private final MediaKey key=new MediaKey(look);
+                    @Override protected void onDraw(Canvas c) {
+                        key.draw(c,getWidth(),getHeight(),style,KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+                                isPressed(),false);
+                    }
+                };
+                sample.setBackground(round(this,look.caseColor(),13));
+                tile.addView(sample,d(62),d(48));
+                TextView name=label(BUTTONS[style],13,active?accent:WHITE,true);
+                name.setPadding(0,d(4),0,0);
+                tile.addView(name);
+                tile.setOnClickListener(v->{
+                    prefs.edit().putInt(BUTTON,style).apply();
+                    showPage(false);
+                });
+                var slot=weight();
+                slot.setMargins(d(3),0,d(3),0);
+                row.addView(tile,slot);
+            }
+            finishRow(row,cols);
+        }
+    }
+
     private void designs(Look selected) {
         add(label("Tap a look to apply its sliders, palette and case.",14,SOFT,false),6);
         LinearLayout row=null;
-        int cols=columns()==5?5:3;
+        int maxCols=columns()==5?5:3;
+        int cols=maxCols;
         for(int i=0;i<DESIGNS.length;i++) {
-            if(i%cols==0) {
+            if(row==null || row.getChildCount()==cols) {
+                int remaining=DESIGNS.length-i;
+                cols=remaining==maxCols-1?remaining:maxCols;
                 row=stack(true);
                 add(row,8);
             }
@@ -219,7 +268,7 @@ public final class AppearanceActivity extends SettingsPage {
     }
 
     private void grid(Look look) {
-        boolean styles=page==0;
+        boolean styles=page==SLIDER;
         String[] labels=styles?STYLES:COLORS;
         int cols=styles?columns():expandedWidth()?5:4;
         LinearLayout row=null;
@@ -236,7 +285,7 @@ public final class AppearanceActivity extends SettingsPage {
             var card=round(this,active?((accent&0xffffff)|0x25000000):SURFACE,active?23:15);
             if(active) card.setStroke(d(1.5f),accent);
             item.setBackground(card);
-            item.setContentDescription(labels[i]+(styles?" style":" palette"));
+            item.setContentDescription(labels[i]+(styles?" slider":" palette"));
             item.setOnClickListener(v->{
                 var change=prefs.edit().putInt(styles?STYLE:PALETTE,index);
                 if(!styles) change.remove(VOLUME_INK).remove(LIGHT_INK);
@@ -335,7 +384,7 @@ public final class AppearanceActivity extends SettingsPage {
         LinearLayout row=null;
         int cols=columns();
         for(int cell=0;cell<CASES.length;cell++) {
-            int i=(cell+BRASS)%CASES.length;
+            int i=(cell+LAGOON)%CASES.length;
             final int shape=i;
             if(cell%cols==0) { row=stack(true); add(row,6); }
             LinearLayout item=stack(false);

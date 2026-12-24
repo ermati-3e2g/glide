@@ -24,7 +24,7 @@ final class IllustratedCase extends Illustration {
     void outline(Path out,float w,float h,int type) {
         float m=w/2;
         switch(type) {
-            case MISSION, FORGE, MACHINE, TERMINAL -> {
+            case MISSION, FORGE, MACHINE, TERMINAL, REWIND -> {
                 float cut=type==FORGE?22:12;
                 out.moveTo(1,cut);
                 out.lineTo(cut,1);
@@ -34,6 +34,16 @@ final class IllustratedCase extends Illustration {
                 out.lineTo(w-10,h-1);
                 out.lineTo(10,h-1);
                 out.lineTo(1,h-10);
+            }
+            case PANDA -> {
+                out.moveTo(1,31);
+                out.cubicTo(0,2,w*.14f,-10,w*.29f,13);
+                out.quadTo(m,6,w*.71f,13);
+                out.cubicTo(w*.86f,-10,w,2,w-1,31);
+                out.lineTo(w-1,h-31);
+                out.quadTo(w-1,h-1,w-31,h-1);
+                out.lineTo(31,h-1);
+                out.quadTo(1,h-1,1,h-31);
             }
             case COTTAGE, PAGODA -> {
                 out.moveTo(1,24);
@@ -55,8 +65,10 @@ final class IllustratedCase extends Illustration {
             }
             default -> {
                 float r=switch(type) {
-                    case JUKEBOX, FAN, AIRSHIP, ORCHESTRA -> Math.min(48,w*.48f);
-                    case KIT, BRASS -> 18;
+                    case JUKEBOX, FAN, AIRSHIP, ORCHESTRA, COSMOS -> Math.min(48,w*.48f);
+                    case KIT, BRASS, ATLAS -> 18;
+                    case LAGOON -> 32;
+                    case POP -> 6;
                     case AQUARIUM, MARINER, HIVE -> 29;
                     case DENIM, BENTO -> 19;
                     default -> 9;
@@ -74,6 +86,111 @@ final class IllustratedCase extends Illustration {
         c.scale(width/142,1);
         float y=h-21;
         switch(type) {
+            case LAGOON -> {
+                // A little sailboat on two overlapping swells.
+                c.save();
+                c.translate(71+12*wave,17-3*pulse);
+                c.rotate(8*wave);
+                shape(c,PAPER,-2,-12,-2,4,-16,4);
+                shape(c,b,1,-8,12,4,1,4);
+                shape(c,0xffdc693d,-18,6,18,6,12,12,-11,12);
+                c.restore();
+                for(int j=0;j<2;j++) {
+                    float base=y-6+11*j;
+                    path.rewind();
+                    path.moveTo(0,h);
+                    for(int x=0;x<=144;x+=2) {
+                        float t=base+(4+2*pulse)*(float)Math.sin(x*.105f+j*3+wave);
+                        path.lineTo(x,t);
+                    }
+                    path.lineTo(144,h);
+                    path.close();
+                    pen.setColor(j==0?a:0xff1a7292);
+                    c.drawPath(path,pen);
+                }
+                for(int x=21;x<132;x+=20) star(c,x,16+x%10,3+pulse,PAPER);
+            }
+            case PANDA -> {
+                for(int x=18;x<142;x+=106) {
+                    dot(c,x,13,15,NIGHT);
+                    dot(c,x,14,8,0xffec9ea7);
+                }
+                oval(c,71,24,55,14,0xfffffbef);
+                for(int x=49;x<112;x+=44) {
+                    oval(c,x,24,10,8,NIGHT);
+                    oval(c,x,23,3,3-2.5f*pulse,PAPER);
+                    oval(c,x<71?34:108,31,6,3,0xfffa9fae);
+                }
+                oval(c,71,25,4,2.5f,NIGHT);
+                arc(c,71,26,5,5,15,150,1.5f,NIGHT);
+                line(c,30,y+4,112,y-3,8,LEAF);
+                for(int x=45;x<110;x+=25) line(c,x,y+2-(x-45)*.08f,x,y+5-(x-45)*.08f,2,NIGHT);
+                for(int x=39;x<=103;x+=64) {
+                    oval(c,x,y+3-4*pulse,13,11,NIGHT);
+                    for(int i=-1;i<=1;i++) dot(c,x+i*5,y-4*pulse,1.7f,PAPER);
+                }
+            }
+            case POP -> {
+                for(int i=0;i<2;i++) {
+                    float cy=i==0?19:y;
+                    for(int x=7;x<142;x+=7) for(int j=-1;j<=1;j++) dot(c,x+3*j,cy+7*j,1.6f,GLASS);
+                    c.save();
+                    c.translate(71,cy);
+                    c.scale(1+.08f*pulse,1+.12f*pulse);
+                    shape(c,i==0?a:b,-58,6,-29,-2,-46,-12,-7,-7,4,-15,12,-7,49,-12,
+                            36,-3,61,3,20,6,28,14,-9,9,-35,14,-24,6);
+                    if(i==0) shape(c,NIGHT,-3,-12,12,-12,2,-2,11,-2,-9,13,-3,3,-12,3);
+                    else for(int j=-1;j<=1;j++) dot(c,11*j,0,3+wave*j,NIGHT);
+                    c.restore();
+                }
+            }
+            case COSMOS -> {
+                for(int i=0;i<11;i++) star(c,20+i*10,14+(i*7)%17,2+i%3,GLASS);
+                c.save();
+                c.rotate(-14+wave*11,71,20);
+                dot(c,71,20,12,b);
+                arc(c,71,20,29,5,0,360,2,PAPER);
+                arc(c,71,19,10,8,180,180,3,b);
+                c.restore();
+                for(int i=0;i<7;i++){
+                    float radius=3+8*(1-Math.abs(i-3)/3f);
+                    float x=23+16*i;
+                    dot(c,x,y,radius,a);
+                    if(i!=3) dot(c,x+(i-3)*2+wave*2,y,radius,NIGHT);
+                }
+            }
+            case REWIND -> {
+                box(c,11,6,131,32,6,NIGHT);
+                box(c,44,13,98,25,3,0xff453744);
+                line(c,53,19,89,19,2,GLASS);
+                for(int x=30;x<130;x+=82) {
+                    c.save();
+                    c.rotate(wave*55+pulse*120,x,19);
+                    dot(c,x,19,11,PAPER); dot(c,x,19,8,NIGHT);
+                    for(int i=0;i<6;i++) {
+                        line(c,x,12,x,14,2,PAPER);
+                        c.rotate(60,x,19);
+                    }
+                    c.restore();
+                }
+                for(int j=0;j<3;j++) box(c,0,y-12+j*5,142,y-7+j*5,0,j==0?a:j==1?b:NIGHT);
+                shape(c,SHADE,17,h,28,y-4,114,y-4,125,h);
+                for(int x=39;x<=105;x+=32) dot(c,x,y+8,x==71?3:5,NIGHT);
+            }
+            case ATLAS -> {
+                dot(c,94,15-5*pulse,10,b);
+                shape(c,0xff508b82,4,33,39,9,65,27,78,17,101,33);
+                shape(c,NIGHT,19,33,65,4,89,24,105,14,138,33);
+                shape(c,PAPER,49,14,65,4,80,17,65,11,59,16,56,12);
+                for(int j=0;j<4;j++) {
+                    path.rewind();
+                    path.moveTo(0,y+j*5-6);
+                    path.cubicTo(40,y+j*6-29+wave*8,76,y+j*4+21,142,y-15+j*6);
+                    pen.setStyle(android.graphics.Paint.Style.STROKE);
+                    pen.setStrokeWidth(1.5f); pen.setColor(j==2?b:a); c.drawPath(path,pen);
+                    pen.setStyle(android.graphics.Paint.Style.FILL);
+                }
+            }
             case BRASS -> {
                 box(c,12,22,130,30,4,GOLD);
                 for(int i=0;i<3;i++) {

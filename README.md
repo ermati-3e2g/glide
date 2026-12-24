@@ -2,13 +2,24 @@
 
 Change the volume or dim the screen without leaving the app you’re using. Glide sits on either edge of your screen. Swipe the handle for a quick adjustment, or tap to open a panel you can make your own.
 
-**[Download Glide 1.8 for Android](https://github.com/ermati-3e2g/glide/releases/download/v1.8/Glide-release.apk)** · [Release notes](https://github.com/ermati-3e2g/glide/releases/tag/v1.8) · Android 13 and up
-
-![Four instrument looks in Glide. Brass band has trombone slides, Unplugged pairs guitars with an amp, Drum solo has cymbals and snares, and Serenade has violins under stage curtains.](docs/images/instruments.png)
+**[Download Glide 1.9 for Android](https://github.com/ermati-3e2g/glide/releases/download/v1.9/Glide-release.apk)** · [Release notes](https://github.com/ermati-3e2g/glide/releases/tag/v1.9) · Android 13 and up
 
 ## Pick a look
 
-Open **Customize → Looks** to try **30 ready-made designs**. Slide the trombone in **Brass band**, move the pick along the strings in **Unplugged**, or watch the cymbals wobble in **Drum solo**. The cases react as you adjust a level and settle when you stop. The sliders in Customize let you try a look without changing the actual volume or brightness.
+**Customize** opens on **Looks**. Each of the **39 sliders** has its own ready-made pairing. Try the cassette reels in **Mixtape**, a boat riding the waves in **High tide**, or the tiny console in **Extra life**. Drag the preview sliders to try a design without changing your actual volume or brightness.
+
+![Nine new looks. Mixtape, Stargazer, Panda pals, High tide, Kapow, Summit, Quiet, FM stereo and Extra life.](docs/images/new-looks.png)
+
+<details>
+<summary><strong>Try the four instruments and see how the trombone slides</strong></summary>
+
+![Brass band, Unplugged, Drum solo and Serenade with the trombone, guitar, drums and violin sliders.](docs/images/instruments.png)
+
+In **Brass band**, grab the crossbar to move the entire slide. The bell stays fixed while the U-shaped outer slide glides along two silver tubes. Drag elsewhere on the slider for finer control.
+
+![Five positions of the trombone slide from fully extended at 0% to retracted at 100%.](docs/images/slide.png)
+
+</details>
 
 Prefer a quieter panel? Pair **Minimal** with the **Classic** case, hide the percentages under **Size**, and turn down the handle opacity on the home screen.
 
@@ -39,19 +50,25 @@ Want more room for swipes? Choose **Customize → Size → Long**. **Gestures �
 
 | Choose a starting look | Mix your colors | Save a favorite shade |
 | --- | --- | --- |
-| <img src="docs/images/customize.png" width="255" alt="Moon jelly in the phone preview above the Looks grid"> | <img src="docs/images/colors.png" width="255" alt="Separate volume and brightness colors above the built-in palettes"> | <img src="docs/images/picker.png" width="255" alt="Volume color picker with hue strip, hex entry and five saved colors"> |
+| <img src="docs/images/customize.png" width="255" alt="Mixtape in the phone preview above the Looks grid"> | <img src="docs/images/colors.png" width="255" alt="Separate volume and brightness colors above the built-in palettes"> | <img src="docs/images/picker.png" width="255" alt="Volume color picker with hue strip, hex entry and five saved colors"> |
 
-- **Styles** lets you mix any of **39 slider styles** with **36 cases**. Try a film strip inside a camera, or put the jellyfish in a jukebox.
+- **Slider** lets you mix any of **39 sliders** with **42 cases**. Try a film strip inside a camera, or put the jellyfish in a jukebox.
 - **Colors** offers **20 palettes**. Tap **Volume** or **Brightness** to pick a shade or enter a hex code. Tap **Use color** to apply it and save a swatch. Select a saved swatch and tap **Remove** to take it out of the picker. Existing designs keep their colors.
-- **Slider background** and **Media buttons** each have a **Custom** picker under Colors. Choose round or square buttons, or show just the icons.
+- **Slider background** and **Media buttons** each have a **Custom** picker under Colors.
 - **Case → Case color & opacity** lets you pick a finish and fade the case, the sliders or the entire panel. Try a nearly transparent case with the sliders at 100% to keep the controls easy to see.
 - **Size** has three starting sizes and a custom scale from 75% to 145%. **Panel controls** on the home screen lets you add mute, play, pause and track skipping.
+
+### Match your media buttons
+
+Enable playback or mute under **Panel controls** on the home screen. Then open **Customize → Colors → Media button styles**. All 12 designs work with your chosen button color. Try **Record** with Side A, **Pixel** with Extra life, or **Flower** with Wildflower.
+
+![Media button examples for Round, Square, Icons, Keycap, Record, Marquee, Pixel, Hex, Glass, Dial, Flower and Ticket.](docs/images/buttons.png)
 
 ## On tablets
 
 On wider screens, the preview stays beside the design grid so you can see each change as you browse. The home screen also puts the preview and settings side by side.
 
-![Glide on a tablet with the active Moon jelly preview on the left and all 30 designs in five columns on the right.](docs/images/tablet.png)
+![Glide on a tablet with the Mixtape preview on the left and a five-column gallery on the right.](docs/images/tablet.png)
 
 In **Position**, choose **Follow** to open beside the handle, **Fixed** to open at a chosen spot, or **Float** to reposition the panel as you go. In Float mode, drag the top grip to move the panel and tap it to close. You can pin it open until you tap the grip, rotate the screen or lock the device.
 
@@ -61,7 +78,7 @@ Choose **Presets → Save current setup** and give your design a name. To save c
 
 - **Share** sends one design to another app. Use **Manage → Export to file** to save it as a JSON file.
 - **Export all** backs up your saved presets to `Glide-backup.json`. Keep a copy outside Glide before reinstalling.
-- **Import** lets you review a file before adding it. Tap **Apply** on the design you want. Use Glide 1.8 or later for the newest designs and custom colors.
+- **Import** lets you review a file before adding it. Tap **Apply** on the design you want. Use Glide 1.9 or later for the newest cases and media buttons.
 
 Presets include the colors a design uses, opacity, gestures, controls and positions. The rest of your swatches, live levels, permissions and startup preferences stay on your device. Glide skips identical copies and numbers different designs that share a name.
 
@@ -86,7 +103,7 @@ For a personal signed build on Windows, first build the debug APK to populate th
 
 Updates require the same signing key as the installed copy. The script keeps signing files in `%USERPROFILE%\.android\GlideRelease`. Windows protects the password for the current account and machine. Back up the key and password securely before changing computers.
 
-Glide 1.8 was checked on a Pixel 7 and a Galaxy tablet. A separate Android preview rendered 2,808 layouts across all 39 styles and 36 cases at two sizes. It also checked case motion and preset export and import with custom colors and opacity.
+Glide 1.9 was checked on a Pixel 7 and a Galaxy tablet. A separate Android preview rendered 3,276 layouts across all 39 sliders and 42 cases at two sizes. It also checked the trombone slide, case motion and preset export and import for all 12 media button styles.
 
 For hands-on checks, use **Try fullscreen and rotation** and **Show gesture demo**. The fullscreen panel changes actual levels. The demo uses simulated input.
 

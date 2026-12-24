@@ -125,7 +125,8 @@ final class PresetFile {
             case PALETTE -> value < COLORS.length;
             case CASE -> value < CASES.length;
             case BACK, KEY, PAINT -> value < PAINTS.length;
-            case BUTTON, POSITION, "previousSize" -> value <= 2;
+            case BUTTON -> value < BUTTONS.length;
+            case POSITION, "previousSize" -> value <= 2;
             case TOP, BOTTOM -> value < SWIPES.length;
             case SIZE -> value <= CUSTOM;
             case LENGTH -> value < HANDLE.length;

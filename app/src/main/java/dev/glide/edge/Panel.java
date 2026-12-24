@@ -122,35 +122,9 @@ final class Panel {
 
     private void button(int code,String description) {
         View button=new View(context) {
-            private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
-            private final Path triangle=new Path();
+            private final MediaKey key=new MediaKey(look);
             @Override protected void onDraw(Canvas c) {
-                float s=Math.min(getWidth(),getHeight())/48f;
-                c.translate(getWidth()/2f,getHeight()/2f+2*s);
-                c.scale(s,s);
-                int background=isPressed()||isSelected()?look.color(false):look.keyColor();
-                p.setColor(background);
-                if(look.button==0) c.drawCircle(0,0,20,p);
-                else if(look.button==1) c.drawRoundRect(-20,-19,20,19,8,8,p);
-                else if(isPressed()||isSelected()) c.drawCircle(0,0,17,p);
-                int tint=Look.contrast(background);
-                if(look.button==2&&!isPressed()&&!isSelected()) {
-                    tint=look.key==0?Look.contrast(look.caseColor()):look.keyColor();
-                }
-                if(code==KeyEvent.KEYCODE_VOLUME_MUTE) {
-                    icon(c,p,false,isSelected(),tint);
-                    return;
-                }
-                p.setColor(tint);
-                if(code==KeyEvent.KEYCODE_MEDIA_PREVIOUS) c.scale(-1,1);
-                if(code==KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
-                    c.drawRoundRect(3,-7,5.5f,7,1,1,p);
-                    c.drawRoundRect(8,-7,10.5f,7,1,1,p);
-                    c.translate(-3,0);
-                } else c.drawRoundRect(5,-7,8,7,1,1,p);
-                triangle.rewind();
-                triangle.moveTo(-7,-7); triangle.lineTo(4,0); triangle.lineTo(-7,7); triangle.close();
-                c.drawPath(triangle,p);
+                key.draw(c,getWidth(),getHeight(),look.button,code,isPressed(),isSelected());
             }
         };
         button.setContentDescription(description);

@@ -28,7 +28,7 @@ final class Rail extends View {
     private final int caption, slop;
     private int value = -1, max, start;
     private float origin;
-    private boolean dragging, blocked;
+    private boolean dragging, blocked, holdingSlide;
     interface Change { void level(boolean light,float fraction); }
     Change onChange;
 
@@ -133,6 +133,7 @@ final class Rail extends View {
             case Look.VINYL, Look.DAISY, Look.KOI -> 23*unit+t*(span-78*unit);
             case Look.BOBA -> 20*unit+t*(span-57*unit);
             case Look.PULSE, Look.PRISM -> 12*unit+t*(span-54*unit);
+            case Look.TROMBONE -> unit*IllustratedRail.slideGrip(span/unit,(float)value/max);
             default -> look.style>=Look.LAUNCH?22*unit+t*(span-76*unit):t*span;
         };
     }
@@ -144,6 +145,8 @@ final class Rail extends View {
                 refresh();
                 origin = y;
                 start = value;
+                holdingSlide=look.style==Look.TROMBONE &&
+                        Math.abs(y-indicator(getHeight()-caption))<=dp(getContext(),12);
                 dragging = blocked = false;
                 setPressed(true);
                 invalidate();
@@ -154,7 +157,14 @@ final class Rail extends View {
                 if (Math.abs(origin-y) > slop) dragging = true;
                 int span = Math.max(1,getHeight()-caption);
                 if (dragging) {
-                    int delta = Math.round((origin-y)*max/span);
+                    // Dragging the trombone brace follows the hand. Elsewhere retain fine travel.
+                    float travel=span;
+                    if(holdingSlide) {
+                        float unit=drawWidth()/54f;
+                        travel=Math.max(1,unit*(IllustratedRail.slideGrip(span/unit,0)
+                                -IllustratedRail.slideGrip(span/unit,1)));
+                    }
+                    int delta = Math.round((origin-y)*max/travel);
                     adjust(start + delta);
                     // Reverse immediately after overshooting either end of the slider.
                     if (start + delta < 0 || start + delta > max) {
