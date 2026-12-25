@@ -31,7 +31,8 @@ public final class EdgeService extends Service implements SharedPreferences.OnSh
     private Levels levels;
     private Look look;
     private Panel controls;
-    private int available, screenWidth, rotation;
+    private int available, screenWidth, physicalWidth, rotation, topInset;
+    private DisplayCutout cutout;
     private String positionKey=HEIGHT;
     private final DisplayManager.DisplayListener rotations=new DisplayManager.DisplayListener() {
         @Override public void onDisplayAdded(int id) {}
@@ -105,6 +106,7 @@ public final class EdgeService extends Service implements SharedPreferences.OnSh
         params.gravity = Gravity.TOP | Gravity.LEFT;
         params.setFitInsetsTypes(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
         params.setFitInsetsIgnoringVisibility(true);
+        params.layoutInDisplayCutoutMode=LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
         params.setTitle("Glide edge controls");
         root = new FrameLayout(window) {
             final int slop=ViewConfiguration.get(window).getScaledTouchSlop();
@@ -161,20 +163,38 @@ public final class EdgeService extends Service implements SharedPreferences.OnSh
         positionKey=metrics.getBounds().width()>metrics.getBounds().height()?"landHeight":HEIGHT;
         Insets insets = metrics.getWindowInsets().getInsetsIgnoringVisibility(
                 WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-        available = metrics.getBounds().height() - insets.top - insets.bottom;
-        screenWidth = metrics.getBounds().width() - insets.left - insets.right;
+        cutout=metrics.getWindowInsets().getDisplayCutout();
+        topInset=insets.top;
+        available = metrics.getBounds().height() - topInset - insets.bottom;
+        physicalWidth=metrics.getBounds().width();
+        screenWidth = physicalWidth - insets.left - insets.right;
+    }
+
+    // A landscape punch hole occupies only part of an edge. Move around that
+    // rectangle vertically instead of reserving the entire strip on that side.
+    private int handleTop(int x,int y,int height) {
+        if(cutout==null) return y;
+        Rect hole=right()?cutout.getBoundingRectRight():cutout.getBoundingRectLeft();
+        if(hole.isEmpty()) return y;
+        int center=right()?x+params.width-d(5):x+d(5);
+        int gap=d(6);
+        if(center+gap<=hole.left || center-gap>=hole.right) return y;
+        int above=hole.top-topInset-height-gap,below=hole.bottom-topInset+gap;
+        if(y<=above || y>=below) return y;
+        if(above<d(8)) return Math.min(below,limit()+d(8));
+        return below>limit()+d(8)||y-above<=below-y?above:below;
     }
 
     private void position(int width, int height, int top, int gap) {
         params.width = width;
         params.height = height;
-        params.x = right() ? screenWidth-width-gap : gap;
+        params.x = right() ? (expanded?screenWidth:physicalWidth)-width-gap : gap;
         applyPosition(params.x,top);
     }
 
     private void applyPosition(int x,int top) {
         params.x = x;
-        params.y = top;
+        params.y = expanded?top:handleTop(x,top,params.height);
         if (running) {
             try { wm.updateViewLayout(root,params); }
             catch (IllegalArgumentException | SecurityException e) { stopSelf(); }
@@ -184,6 +204,7 @@ public final class EdgeService extends Service implements SharedPreferences.OnSh
     private boolean landscape() { return screenWidth>available; }
 
     private void showHandle() {
+        params.setFitInsetsSides(WindowInsets.Side.TOP | WindowInsets.Side.BOTTOM);
         handler.removeCallbacks(settingsShortcut);
         root.removeAllViews();
         int bar=d(22), height=d(look.handleHeight());
@@ -192,7 +213,7 @@ public final class EdgeService extends Service implements SharedPreferences.OnSh
             private int start=top();
             @Override public void open() { expand(); }
             @Override public void slideAcross(int dx,boolean save) {
-                int span=Math.max(0,screenWidth-bar);
+                int span=Math.max(0,physicalWidth-bar);
                 int x=Math.max(0,Math.min(span,(right()?span:0)+dx));
                 if(!save) {
                     applyPosition(x,start);
@@ -205,6 +226,7 @@ public final class EdgeService extends Service implements SharedPreferences.OnSh
             @Override public void move(int dy,boolean save) {
                 position(bar,height,Math.max(d(8),Math.min(limit()+d(8),start+dy)),0);
                 if(save) {
+                    if(dy==0) return;
                     int percent=Math.round(100f*(params.y-d(8))/limit());
                     moving=true;
                     prefs.edit().putInt(positionKey,percent).apply();
@@ -291,6 +313,8 @@ public final class EdgeService extends Service implements SharedPreferences.OnSh
     private void expand() {
         if (expanded || !running) return;
         expanded=true;
+        params.setFitInsetsSides(WindowInsets.Side.TOP | WindowInsets.Side.BOTTOM
+                | WindowInsets.Side.LEFT | WindowInsets.Side.RIGHT);
         root.removeAllViews();
         controls = new Panel(window,levels,look,right(),available-d(12));
         LinearLayout panel = controls.view;

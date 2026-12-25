@@ -40,11 +40,20 @@ final class Look {
     static final int GIFT=27, LAB=28, FAN=29, CAMERA=30, JUKEBOX=31;
     static final int BRASS=32, AMP=33, KIT=34, ORCHESTRA=35;
     static final int LAGOON=36, PANDA=37, POP=38, COSMOS=39, REWIND=40, ATLAS=41;
+    static final int ICEBERG=42, SUNSET=43, STATION=44, ATRIUM=45;
+    static final int LIBRARY=46, BARISTA=47, SONAR=48, POSTCARD=49;
+    static final int HAUNTED=50, CAMPSITE=51, MAPLE=52, CANDY_SHOP=53;
+    static final int PASTURE=54, WINDMILL=55, ICE_TRUCK=56, TREASURE=57;
+    static final int CUCKOO=58, ARENA=59, LOTUS=60, CAVERN=61;
     static final String[] CASES={"Classic","Arch","Cut","Radio","Pocket","Synth",
             "Studio","Kitty","Bot","Diver","Cabinet","Deco",
             "Mission","Aquarium","Forge","Cottage","Notebook","Hive","Pagoda","Airship","Bento","Denim",
             "Mariner","Window","Concert","Machine","Terminal","Gift","Lab","Fan","Camera","Jukebox",
-            "Brass","Amp","Kit","Orchestra","Lagoon","Panda","Pop","Cosmos","Rewind","Atlas"};
+            "Brass","Amp","Kit","Orchestra","Lagoon","Panda","Pop","Cosmos","Rewind","Atlas",
+            "Iceberg","Sunset","Station","Atrium","Library",
+            "Barista","Sonar","Postcard","Haunted","Campsite",
+            "Maple","Candy shop","Pasture","Windmill","Ice truck",
+            "Treasure","Cuckoo","Arena","Lotus","Cavern"};
     static final String[] PAINTS={"Auto","Ink","Plum","Ocean","Pine","Rust","Clay","Pearl",
             "Cobalt","Rose","Moss","Butter","Lagoon","Grape","Cherry","Graphite"};
     static final int[] TINTS={0xff131b23,0xff070912,0xff523968,0xff235279,0xff19594e,0xff8e4033,0xffbf8770,0xffdedbd1,
@@ -59,12 +68,21 @@ final class Look {
     static final int COMPASS=25, CLOUD=26, PIANO=27, PINBALL=28, CIRCUIT=29;
     static final int RIBBON=30, FLASK=31, SAKURA=32, FILM=33, LAVA_LAMP=34;
     static final int TROMBONE=35, GUITAR=36, DRUMS=37, VIOLIN=38;
+    static final int PENGUIN=39, ROADSTER=40, METRO=41, BUTTERFLY=42;
+    static final int OWL=43, LATTE=44, SUB=45, GLIDER=46;
+    static final int GHOST=47, CAMPFIRE=48, FOX=49, LOLLIPOP=50;
+    static final int UFO=51, KITE=52, SUNDAE=53, ANCHOR=54;
+    static final int GEAR=55, BASKETBALL=56, FROG=57, CRYSTAL=58;
     static final int CUSTOM=3, MIN_SCALE=75, MAX_SCALE=145;
     static final String[] STYLES={"Minimal","Ripple","Pals","Hi-Fi","Arcade","Comic","Orbit","Cassette","Contour",
             "Vinyl","Daisy","Boba","Koi","Pulse","Prism",
             "Launch","Jellyfish","Saber","Mushroom","Pencil","Honeycomb","Lantern","Balloon","Ramen","Zipper",
             "Compass","Cloud","Piano","Pinball","Circuit","Ribbon","Flask","Sakura","Film","Lava lamp",
-            "Trombone","Guitar","Drums","Violin"};
+            "Trombone","Guitar","Drums","Violin",
+            "Penguin","Roadster","Metro","Butterfly","Owl",
+            "Latte","Sub","Glider","Ghost","Campfire",
+            "Fox","Lollipop","UFO","Kite","Sundae",
+            "Anchor","Gear","Basketball","Frog","Crystal"};
     static final String[] COLORS={"Dawn","Bloom","Tide","Dusk","Laser","Citrus","Frost","Lava","Matcha","Candy","Mono","Soda",
             "Disco","Honey","Taro","Reef","Plasma","Jade","Peony","Glacier"};
     static final int[] VOLUME={Art.MINT,0xffffa9ca,0xff86d7ff,0xffc6afff,0xff79ff58,0xfff4fc78,0xff9af0ff,0xffff8077,0xffc5e88d,0xffff98e4,0xffedf2f5,0xff7cf7dc,
@@ -107,6 +125,26 @@ final class Look {
         }
     }
     static final Design[] DESIGNS={
+            new Design("Ice slide",PENGUIN,19,ICEBERG,3,8),
+            new Design("Sunset run",ROADSTER,12,SUNSET,13,1),
+            new Design("City line",METRO,5,STATION,15,1),
+            new Design("Glasshouse",BUTTERFLY,18,ATRIUM,4,10),
+            new Design("Night read",OWL,14,LIBRARY,2,1),
+            new Design("Coffee break",LATTE,13,BARISTA,5,15),
+            new Design("Deep dive",SUB,15,SONAR,12,3),
+            new Design("Air mail",GLIDER,2,POSTCARD,8,1),
+            new Design("Boo crew",GHOST,3,HAUNTED,13,1),
+            new Design("Camp out",CAMPFIRE,7,CAMPSITE,10,4),
+            new Design("Fox trail",FOX,17,MAPLE,5,1),
+            new Design("Sugar rush",LOLLIPOP,9,CANDY_SHOP,14,13),
+            new Design("Cow crossing",UFO,4,PASTURE,8,1),
+            new Design("Tailwind",KITE,11,WINDMILL,3,12),
+            new Design("Soft serve",SUNDAE,1,ICE_TRUCK,14,13),
+            new Design("Gold rush",ANCHOR,13,TREASURE,12,3),
+            new Design("Clockwork",GEAR,0,CUCKOO,15,1),
+            new Design("Tip off",BASKETBALL,7,ARENA,8,15),
+            new Design("Frog pond",FROG,8,LOTUS,4,12),
+            new Design("Gem hunt",CRYSTAL,16,CAVERN,2,1),
             new Design("Mixtape",TAPE,12,REWIND,7,1),
             new Design("Stargazer",ORBIT,16,COSMOS,8,1),
             new Design("Panda pals",PALS,8,PANDA,7,4),

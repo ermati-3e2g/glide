@@ -2,7 +2,24 @@
 
 Change the volume or dim the screen without leaving the app you’re using. Glide sits on either edge of your screen. Swipe the handle for a quick adjustment, or tap to open a panel you can make your own.
 
-**[Download Glide 1.11 for Android](https://github.com/ermati-3e2g/glide/releases/download/v1.11/Glide-release.apk)** · [Release notes](https://github.com/ermati-3e2g/glide/releases/tag/v1.11) · Android 13 and up
+**[Download Glide 1.12 for Android](https://github.com/ermati-3e2g/glide/releases/download/v1.12/Glide-release.apk)** · [Release notes](https://github.com/ermati-3e2g/glide/releases/tag/v1.12) · Android 13 and up
+
+## 20 new Looks
+
+Race a roadster toward the sunset, help a penguin slide down the ice, or see what the UFO is up to in **Cow crossing**. Open **Customize → Looks** to find the new designs first. Each has its own slider and a matching case that moves when you adjust a level.
+
+| Dark | Light |
+| --- | --- |
+| ![All 20 new Looks in dark mode, from Ice slide to Gem hunt](docs/images/postcards-dark.png) | ![The same Looks with lighter cases and deeper accents in light mode](docs/images/postcards-light.png) |
+
+<details>
+<summary><strong>See the single-slider cards</strong></summary>
+
+Only need one control? Under **Panel controls**, turn off either volume or brightness. Glide centers the remaining slider and gives the artwork room on both sides.
+
+![All 20 Looks with just one slider, alternating volume and brightness](docs/images/postcards-solo.png)
+
+</details>
 
 ## Light by day, dark by night
 
@@ -12,7 +29,7 @@ On Glide’s home screen, choose **Dark**, **Light**, or **Follow system**. Ever
 
 ## Pick a look
 
-**Customize** opens on **Looks**. Each of the **39 sliders** has its own ready-made pairing. Try the cassette reels in **Mixtape**, a boat riding the waves in **High tide**, or the tiny console in **Extra life**. Drag the preview sliders to try a design without changing your actual volume or brightness.
+Each of the **59 sliders** has its own ready-made pairing. Try the cassette reels in **Mixtape**, a boat riding the waves in **High tide**, or the tiny console in **Extra life**. Drag the preview sliders to try a design without changing your actual volume or brightness.
 
 ![Nine new looks. Mixtape, Stargazer, Panda pals, High tide, Kapow, Summit, Quiet, FM stereo and Extra life.](docs/images/new-looks.png)
 
@@ -61,7 +78,7 @@ Want more room for swipes? Choose **Customize → Size → Long**. **Gestures �
 | --- | --- | --- |
 | <img src="docs/images/customize.png" width="255" alt="Mixtape in the phone preview above the Looks grid"> | <img src="docs/images/colors.png" width="255" alt="Separate volume and brightness colors above the built-in palettes"> | <img src="docs/images/picker.png" width="255" alt="Volume color picker with hue strip, hex entry and five saved colors"> |
 
-- **Slider** lets you mix any of **39 sliders** with **42 cases**. Try a film strip inside a camera, or put the jellyfish in a jukebox.
+- **Slider** lets you mix any of **59 sliders** with **62 cases**. Try a film strip inside a camera, or put the jellyfish in a jukebox.
 - **Colors** offers **20 palettes**. Tap **Volume** or **Brightness** to pick a shade or enter a hex code. Tap **Use color** to apply it and save a swatch. Select a saved swatch and tap **Remove** to take it out of the picker. Existing designs keep their colors.
 - **Slider background** and **Media buttons** each have a **Custom** picker under Colors.
 - **Case → Case color & opacity** lets you pick a finish and fade the case, the sliders or the entire panel. Try a nearly transparent case with the sliders at 100% to keep the controls easy to see.
@@ -120,7 +137,7 @@ For a personal signed build on Windows, first build the debug APK to populate th
 
 Updates require the same signing key as the installed copy. The script keeps signing files in `%USERPROFILE%\.android\GlideRelease`. Windows protects the password for the current account and machine. Back up the key and password securely before changing computers.
 
-Glide 1.11 was checked on a Pixel 7 and a Galaxy tablet. Checks included switching edges in both directions, releasing early, opening settings from the handle and panel, and adjusting brightness. Earlier preview tests rendered 3,276 layouts across all 39 sliders and 42 cases at two sizes. Another 720 layout checks covered screen height, button size and placement.
+For Glide 1.12, the Android preview rendered 7,316 layouts across all 59 sliders and 62 cases. Another 720 checks covered screen height, button size and placement. The preview also checked case motion, preset round trips, theme changes and the trombone slide.
 
 For hands-on checks, use **Try fullscreen and rotation** and **Show gesture demo**. The fullscreen panel changes actual levels. The demo uses simulated input.
 

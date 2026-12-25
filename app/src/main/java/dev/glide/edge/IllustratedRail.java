@@ -10,6 +10,7 @@ final class IllustratedRail extends Illustration {
     private final boolean light;
     private final int color, track, ink, detail;
     private final Path clip=new Path();
+    private final PostcardRail postcard;
 
     IllustratedRail(Look look,boolean light) {
         super(look);
@@ -18,14 +19,15 @@ final class IllustratedRail extends Illustration {
         track=look.track(0xff192838);
         ink=Look.contrast(track);
         detail=ink==INK?0x69405472:GLASS;
+        postcard=look.style>=PENGUIN?new PostcardRail(look,light,track):null;
     }
 
     void draw(Canvas c,float h,float value,float kick,boolean pressed) {
         float y=22+(1-value)*(h-76);
         float base=h-54;
         float r=switch(look.style) {
-            case FILM, PIANO, ZIPPER, PENCIL, CIRCUIT -> 6;
-            case JELLYFISH, BALLOON, CLOUD, LAVA_LAMP, FLASK -> 26;
+            case FILM, PIANO, ZIPPER, PENCIL, CIRCUIT, ROADSTER, METRO, OWL, BASKETBALL -> 6;
+            case JELLYFISH, BALLOON, CLOUD, LAVA_LAMP, FLASK, SUB, GEAR, SUNDAE, FROG -> 26;
             default -> 15;
         };
         clip.rewind();
@@ -57,6 +59,9 @@ final class IllustratedRail extends Illustration {
             case GUITAR -> guitar(c,y,base,kick);
             case DRUMS -> drums(c,y,base,kick);
             case VIOLIN -> violin(c,y,base,kick);
+            default -> {
+                if(postcard!=null) postcard.draw(c,y,base,value,kick,pressed);
+            }
         }
         c.save();
         c.translate(27,h-17);

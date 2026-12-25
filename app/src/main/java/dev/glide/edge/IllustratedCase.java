@@ -7,6 +7,7 @@ import static dev.glide.edge.Look.*;
 
 final class IllustratedCase extends Illustration {
     private final int a,b;
+    private final PostcardCase postcard;
     private float pulse,wave,level;
 
     void motion(float energy,float oscillation,float fraction) {
@@ -19,12 +20,13 @@ final class IllustratedCase extends Illustration {
         super(look);
         a=look.color(false);
         b=look.color(true);
+        postcard=new PostcardCase(look);
     }
 
     void outline(Path out,float w,float h,int type) {
         float m=w/2;
         switch(type) {
-            case MISSION, FORGE, MACHINE, TERMINAL, REWIND -> {
+            case MISSION, FORGE, MACHINE, TERMINAL, REWIND, STATION, ARENA, CAVERN, SUNSET -> {
                 float cut=type==FORGE?22:12;
                 out.moveTo(1,cut);
                 out.lineTo(cut,1);
@@ -45,7 +47,7 @@ final class IllustratedCase extends Illustration {
                 out.lineTo(31,h-1);
                 out.quadTo(1,h-1,1,h-31);
             }
-            case COTTAGE, PAGODA -> {
+            case COTTAGE, PAGODA, ATRIUM, HAUNTED, CAMPSITE, CUCKOO, WINDMILL -> {
                 out.moveTo(1,24);
                 out.lineTo(m,1); out.lineTo(w-1,24);
                 out.lineTo(w-1,32); out.lineTo(w-5,32);
@@ -53,7 +55,7 @@ final class IllustratedCase extends Illustration {
                 out.lineTo(12,h-1); out.quadTo(5,h-1,5,h-8);
                 out.lineTo(5,32); out.lineTo(1,32);
             }
-            case CAMERA, GIFT, LAB -> {
+            case CAMERA, GIFT, LAB, ICE_TRUCK, BARISTA, CANDY_SHOP -> {
                 float start=type==CAMERA?w*.16f:w*.33f;
                 out.moveTo(1,17);
                 out.quadTo(1,9,9,9);
@@ -69,7 +71,8 @@ final class IllustratedCase extends Illustration {
                     case KIT, BRASS, ATLAS -> 18;
                     case LAGOON -> 32;
                     case POP -> 6;
-                    case AQUARIUM, MARINER, HIVE -> 29;
+                    case AQUARIUM, MARINER, HIVE, SONAR, LOTUS, MAPLE, ICEBERG -> 29;
+                    case TREASURE, PASTURE -> 20;
                     case DENIM, BENTO -> 19;
                     default -> 9;
                 };
@@ -82,6 +85,10 @@ final class IllustratedCase extends Illustration {
 
     // Artwork stays inside the two end caps, with a clear center for the controls.
     void draw(Canvas c,float width,float h,int type) {
+        if(type>=ICEBERG) {
+            postcard.draw(c,width,h,type,pulse,wave,level);
+            return;
+        }
         c.save();
         // Keep the cap artwork proportional when the media controls sit beside the rails.
         float artWidth=switch(type) {
@@ -89,7 +96,9 @@ final class IllustratedCase extends Illustration {
             default -> Math.min(width,166);
         };
         c.translate((width-artWidth)/2,0);
-        c.scale(artWidth/142,1);
+        float scaleY=Math.min(1,artWidth/142);
+        c.scale(artWidth/142,scaleY);
+        h/=scaleY;
         float y=h-21;
         switch(type) {
             case LAGOON -> {

@@ -41,7 +41,10 @@ final class PanelLayout {
         columns=side?sideCols:across;
         rows=side?sideRows:below;
         int gridWidth=columns*cell;
-        width=2*pad+(side?tracks+spacing+gridWidth:Math.max(tracks,gridWidth));
+        int content=side?tracks+spacing+gridWidth:Math.max(tracks,gridWidth);
+        // Leave room for the end caps even if there's only one rail and no buttons.
+        int minimum=look.device()?Math.min(maxWidth,dp(c,118*decorationScale)):0;
+        width=Math.max(minimum,2*pad+content);
         height=Math.min(available,side?Math.max(base,trim+rows*cell):base+spacing+rows*cell);
     }
 }

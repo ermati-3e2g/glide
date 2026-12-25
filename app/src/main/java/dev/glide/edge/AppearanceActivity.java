@@ -273,7 +273,7 @@ public final class AppearanceActivity extends SettingsPage {
         int cols=styles?columns():expandedWidth()?5:4;
         LinearLayout row=null;
         for(int cell=0;cell<labels.length;cell++) {
-            int i=styles?(cell+TROMBONE)%labels.length:cell;
+            int i=styles?(cell+PENGUIN)%labels.length:cell;
             if(cell%cols==0) { row=stack(true); add(row,6); }
             final int index=i;
             boolean active=styles?look.style==i:!look.customPalette() && look.palette==i;
@@ -385,7 +385,7 @@ public final class AppearanceActivity extends SettingsPage {
         LinearLayout row=null;
         int cols=columns();
         for(int cell=0;cell<CASES.length;cell++) {
-            int i=(cell+LAGOON)%CASES.length;
+            int i=(cell+ICEBERG)%CASES.length;
             final int shape=i;
             if(cell%cols==0) { row=stack(true); add(row,6); }
             LinearLayout item=stack(false);
