@@ -2,13 +2,22 @@
 
 Change the volume or dim the screen without leaving the app you’re using. Glide sits on either edge of your screen. Swipe the handle for a quick adjustment, or tap to open a panel you can make your own.
 
-**[Download Glide 1.13 for Android](https://github.com/ermati-3e2g/glide/releases/download/v1.13/Glide-release.apk)** · [Release notes](https://github.com/ermati-3e2g/glide/releases/tag/v1.13) · Android 13 and up
+**[Download Glide 1.13.1 for Android](https://github.com/ermati-3e2g/glide/releases/download/v1.13.1/Glide-release.apk)** · [Release notes](https://github.com/ermati-3e2g/glide/releases/tag/v1.13.1) · Android 13 and up
 
 ## Four sliders in motion
 
 Stack scoops in **Soft serve**, stretch a frog in **Frog pond**, or grow a white-tipped tail in **Fox trail**. In **Clockwork**, watch the teeth on both sides move as the gear turns. Try them in **Customize → Looks**.
 
 ![Soft serve, Frog pond, Clockwork and Fox trail at 0%, 25%, 50%, 75% and 100%](docs/images/slider-motion.png)
+
+<details>
+<summary><strong>Watch Clockwork at two volume step sizes</strong></summary>
+
+Follow the brass marks as the gear climbs. The left rail travels up and the right rail travels down. Lower the volume and both reverse. The sound level changes immediately while Glide draws the movement between steps.
+
+![Clockwork moving up and down on 15-step and 25-step volume controls](docs/images/clockwork.gif)
+
+</details>
 
 ## Explore 20 Looks
 

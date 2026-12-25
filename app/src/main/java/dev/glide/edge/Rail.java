@@ -23,6 +23,7 @@ final class Rail extends View {
     private final Look look;
     private ValueAnimator reaction;
     private float phase=1;
+    private float gearLevel=Float.NaN;
     private final boolean light;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final int caption, slop;
@@ -85,7 +86,7 @@ final class Rail extends View {
 
     private final TouchFeedback feedback=new TouchFeedback();
     void react() {
-        if (look.style==Look.MINIMAL || !ValueAnimator.areAnimatorsEnabled()) return;
+        if (look.style==Look.MINIMAL || look.style==Look.GEAR || !ValueAnimator.areAnimatorsEnabled()) return;
         if (reaction==null) {
             reaction=ValueAnimator.ofFloat(0,1);
             reaction.setDuration(450);
@@ -100,6 +101,7 @@ final class Rail extends View {
     @Override protected void onDetachedFromWindow() {
         if (reaction!=null) reaction.cancel();
         phase=1;
+        gearLevel=Float.NaN;
         super.onDetachedFromWindow();
     }
 
@@ -114,7 +116,18 @@ final class Rail extends View {
         canvas.save();
         int drawWidth=drawWidth();
         canvas.translate((getWidth()-drawWidth)/2f,caption);
-        meter.draw(canvas,drawWidth,getHeight()-caption,(float)value/max,phase,isPressed());
+        float target=(float)value/max,shown=target;
+        if(look.style==Look.GEAR) {
+            // Only the drawing interpolates. Audio, brightness, the label and
+            // accessibility all use the actual setting immediately.
+            if(!Float.isNaN(gearLevel) && drawWidth>0 && ValueAnimator.areAnimatorsEnabled()) {
+                float span=(getHeight()-caption)*54f/drawWidth-76;
+                shown=Clockwork.advance(gearLevel,target,span);
+                if(shown!=target) postInvalidateOnAnimation();
+            }
+            gearLevel=shown;
+        }
+        meter.draw(canvas,drawWidth,getHeight()-caption,shown,phase,isPressed());
         canvas.restore();
     }
 

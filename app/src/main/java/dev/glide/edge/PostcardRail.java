@@ -1,11 +1,13 @@
 package dev.glide.edge;
 
 import android.graphics.Canvas;
+import android.graphics.Path;
 import static dev.glide.edge.Look.*;
 
 // A moving illustration centered on the same value used by Rail's tap and drag logic.
 final class PostcardRail extends Illustration {
     private final int a, ink, faint, ground, other;
+    private final Path wheel=new Path(), rackTooth=new Path();
     private static final int ORANGE=0xfff4823c, MINT=0xff8ceac1, ICE=0xff94e7ff, PINK=0xffff90ae;
     PostcardRail(Look look,boolean light,int track) {
         super(look);
@@ -14,6 +16,7 @@ final class PostcardRail extends Illustration {
         ground=track;
         ink=Look.contrast(track);
         faint=(ink&0xffffff)|0x52000000;
+        if(look.style==GEAR) buildTeeth();
     }
 
     void draw(Canvas c,float y,float base,float value,float kick,boolean down) {
@@ -227,34 +230,66 @@ final class PostcardRail extends Illustration {
         line(c,-10,base+12,10,base+12,6,a);
     }
 
-    // The pitch circle rolls on both racks. In canvas coordinates clockwise
-    // rotation adds travel on the right and subtracts it on the left.
+    private void buildTeeth() {
+        // Draw once in local coordinates. The wheel starts with a tooth at
+        // each side, so the matching racks start half a pitch out of phase.
+        float outer=Clockwork.RADIUS+Clockwork.ROOT;
+        float inner=Clockwork.RADIUS-Clockwork.TIP;
+        float root=Clockwork.rackHalfWidth(Clockwork.ROOT);
+        float tip=Clockwork.rackHalfWidth(-Clockwork.TIP);
+        rackTooth.moveTo(outer+.3f,-root); rackTooth.lineTo(inner,-tip);
+        rackTooth.lineTo(inner,tip); rackTooth.lineTo(outer+.3f,root);
+        rackTooth.close();
+        for(int i=0;i<Clockwork.TEETH;i++) {
+            double center=2*Math.PI*i/Clockwork.TEETH;
+            for(int side=-1;side<=1;side+=2) {
+                for(int j=0;j<=12;j++) {
+                    float r=Clockwork.RADIUS-Clockwork.ROOT+
+                            (Clockwork.ROOT+Clockwork.TIP)*(side<0?j:12-j)/12f;
+                    double angle=center+side*Clockwork.toothHalfAngle(r);
+                    float x=r*(float)Math.cos(angle),y=r*(float)Math.sin(angle);
+                    if(j==0 && side<0) wheel.moveTo(x,y);
+                    else wheel.lineTo(x,y);
+                }
+            }
+            wheel.close();
+        }
+    }
+
     private void clockwork(Canvas c,float y,float base) {
-        final float radius=17, pitch=(float)(2*Math.PI*radius/10);
-        float angle=(base-y)*1.45f/radius;
-        float end=base+18;
+        float travel=base-y, end=base+20;
         c.save();
-        c.clipRect(-26,3,26,end);
+        c.clipRect(-26,2,26,end);
         line(c,0,y,0,end,3,a);
         for(int side=-1;side<=1;side+=2) {
-            float phase=(y+side*angle*radius)%pitch;
+            float first=base+Clockwork.PITCH/2+Clockwork.rackTravel(side,travel);
             c.save(); c.scale(side,1);
-            box(c,19.7f,0,22,end,1,ink);
-            for(float j=phase-pitch;j<end+pitch;j+=pitch) {
-                shape(c,ink,20,j-3.4f,15,j-1.65f,15,j+1.65f,20,j+3.4f);
+            box(c,Clockwork.RADIUS+Clockwork.ROOT,0,24,end,1,ink);
+            // Keep the brass witness marks attached to specific teeth, even
+            // as those teeth enter and leave the visible part of the rail.
+            int start=(int)Math.floor(-first/Clockwork.PITCH);
+            for(int i=start;;i++) {
+                float center=first+i*Clockwork.PITCH;
+                if(center>end+Clockwork.PITCH) break;
+                c.save(); c.translate(0,center);
+                pen.setColor(ink);
+                c.drawPath(rackTooth,pen);
+                if(i%3==0) {
+                    box(c,18,-1.7f,23,1.7f,1,look.day?GOLD:0xff92501a);
+                }
+                c.restore();
             }
             c.restore();
         }
         c.restore();
         c.save();
         c.translate(0,y);
-        c.rotate((float)Math.toDegrees(angle));
-        for(int i=0;i<10;i++) {
-            shape(c,a,-3.5f,-14,-1.8f,-19.2f,1.8f,-19.2f,3.5f,-14);
-            c.rotate(36);
-        }
-        dot(c,0,0,14.6f,a); dot(c,0,0,10,ground);
-        for(int i=0;i<5;i++) { line(c,0,0,0,-11,3,a); c.rotate(72); }
+        c.rotate((float)Math.toDegrees(Clockwork.angle(travel)));
+        pen.setColor(a);
+        c.drawPath(wheel,pen);
+        dot(c,0,0,Clockwork.RADIUS-Clockwork.ROOT+.1f,a);
+        dot(c,0,0,10,ground);
+        for(int i=0;i<4;i++) { line(c,0,0,0,-11,3,a); c.rotate(90); }
         dot(c,0,0,5,GOLD);
         line(c,-2,0,2,0,1.5f,NIGHT);
         dot(c,0,-12,1.6f,Look.contrast(a));
