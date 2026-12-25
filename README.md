@@ -2,9 +2,15 @@
 
 Change the volume or dim the screen without leaving the app you’re using. Glide sits on either edge of your screen. Swipe the handle for a quick adjustment, or tap to open a panel you can make your own.
 
-**[Download Glide 1.12 for Android](https://github.com/ermati-3e2g/glide/releases/download/v1.12/Glide-release.apk)** · [Release notes](https://github.com/ermati-3e2g/glide/releases/tag/v1.12) · Android 13 and up
+**[Download Glide 1.13 for Android](https://github.com/ermati-3e2g/glide/releases/download/v1.13/Glide-release.apk)** · [Release notes](https://github.com/ermati-3e2g/glide/releases/tag/v1.13) · Android 13 and up
 
-## 20 new Looks
+## Four sliders in motion
+
+Stack scoops in **Soft serve**, stretch a frog in **Frog pond**, or grow a white-tipped tail in **Fox trail**. In **Clockwork**, watch the teeth on both sides move as the gear turns. Try them in **Customize → Looks**.
+
+![Soft serve, Frog pond, Clockwork and Fox trail at 0%, 25%, 50%, 75% and 100%](docs/images/slider-motion.png)
+
+## Explore 20 Looks
 
 Race a roadster toward the sunset, help a penguin slide down the ice, or see what the UFO is up to in **Cow crossing**. Open **Customize → Looks** to find the new designs first. Each has its own slider and a matching case that moves when you adjust a level.
 
@@ -118,7 +124,9 @@ The home preview follows changes made with your device’s controls. **Start aft
 
 **Brightness feels slow?** Android can gradually fade toward the level you choose or change it again as the light around you changes. For faster manual control, turn off **Panel controls → Adaptive brightness** on Glide’s home screen. This changes the Android setting across all apps. Switch it back on whenever you want automatic adjustments.
 
-If swiping does nothing, check that **Gestures** assigns **Brightness** to the half you’re using. The center dot moves the handle. Some apps set their own brightness or hide overlays on protected screens. On older Android versions, manual mode may be required.
+Short brightness swipes now count as soon as Android recognizes a drag. In manual mode, Glide checks the level after you lift your finger. If it still reads the starting value, Glide tries once more.
+
+If swiping does nothing, check that **Gestures** assigns **Brightness** to the half you’re using. The center dot moves the handle. If the level changes in Glide but the screen looks the same, try it on the home screen. [Android can limit the brightness range](https://developer.android.com/reference/android/hardware/display/DisplayManager#BRIGHTNESS_UNIT_PERCENTAGE), and [an app can set its own brightness](https://developer.android.com/reference/android/view/WindowManager.LayoutParams#screenBrightness). On older Android versions, manual mode may be required.
 
 Glide works offline and uses a foreground service to keep the handle available.
 
@@ -137,7 +145,7 @@ For a personal signed build on Windows, first build the debug APK to populate th
 
 Updates require the same signing key as the installed copy. The script keeps signing files in `%USERPROFILE%\.android\GlideRelease`. Windows protects the password for the current account and machine. Back up the key and password securely before changing computers.
 
-For Glide 1.12, the Android preview rendered 7,316 layouts across all 59 sliders and 62 cases. Another 720 checks covered screen height, button size and placement. The preview also checked case motion, preset round trips, theme changes and the trombone slide.
+For Glide 1.13, the Android preview rendered 7,316 layouts across all 59 sliders and 62 cases. Another 720 checks covered screen height, button size and placement. The preview also checked case motion, preset round trips, theme changes, the trombone slide and the four updated sliders at five levels in both themes.
 
 For hands-on checks, use **Try fullscreen and rotation** and **Show gesture demo**. The fullscreen panel changes actual levels. The demo uses simulated input.
 

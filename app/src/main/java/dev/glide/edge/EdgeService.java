@@ -61,6 +61,7 @@ public final class EdgeService extends Service implements SharedPreferences.OnSh
 
     private final BroadcastReceiver sleep = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
+            levels.cancelLightCheck();
             handler.removeCallbacks(settingsShortcut);
             collapse();
         }
@@ -399,6 +400,7 @@ public final class EdgeService extends Service implements SharedPreferences.OnSh
     }
 
     @Override public void onDestroy() {
+        levels.cancelLightCheck();
         getSystemService(DisplayManager.class).unregisterDisplayListener(rotations);
         handler.removeCallbacksAndMessages(null);
         prefs.unregisterOnSharedPreferenceChangeListener(this);

@@ -26,7 +26,7 @@ final class Rail extends View {
     private final boolean light;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final int caption, slop;
-    private int value = -1, max, start;
+    private int value = -1, max, start, firstLevel;
     private float origin;
     private boolean dragging, blocked, holdingSlide;
     interface Change { void level(boolean light,float fraction); }
@@ -144,9 +144,10 @@ final class Rail extends View {
         float y = event.getY();
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN -> {
+                if(light && levels instanceof Levels live) live.cancelLightCheck();
                 refresh();
                 origin = y;
-                start = value;
+                firstLevel = start = value;
                 holdingSlide=look.style==Look.TROMBONE &&
                         Math.abs(y-indicator(getHeight()-caption))<=dp(getContext(),12);
                 dragging = blocked = false;
@@ -180,6 +181,8 @@ final class Rail extends View {
                 }
                 if (event.getActionMasked()==MotionEvent.ACTION_UP) {
                     setPressed(false);
+                    if(light && !blocked && levels instanceof Levels live)
+                        live.finishLight(firstLevel,value);
                     invalidate();
                     if (!blocked) react();
                 }

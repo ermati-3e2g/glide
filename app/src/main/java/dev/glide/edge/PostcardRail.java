@@ -38,13 +38,20 @@ final class PostcardRail extends Illustration {
                 for(int i=6;i<t;i+=10) line(c,-15,i,15,i,3,i<y?faint:a);
                 for(int i=-1;i<=1;i+=2) line(c,10*i,0,10*i,t,2,ink);
             }
-            case BUTTERFLY, FOX -> {
+            case FOX -> {
+                tail(c,y,base,kick);
+                c.translate(0,base);
+                marker(c,value,kick);
+                c.restore();
+                return;
+            }
+            case BUTTERFLY -> {
                 line(c,0,y,0,t,3,a);
                 for(int i=0;i<t-8;i+=19) {
                     int side=i%2==0?1:-1, leaf=i<y?faint:a;
                     c.save(); c.translate(9*side,i+4); c.rotate(-32*side);
                     oval(c,0,0,10,4,leaf); line(c,-7,0,6,0,1,ground); c.restore();
-                    if(look.style==BUTTERFLY) blossom(c,-15*side,i+8,4,i<y?faint:other);
+                    blossom(c,-15*side,i+8,4,i<y?faint:other);
                 }
             }
             case OWL -> {
@@ -63,14 +70,30 @@ final class PostcardRail extends Illustration {
                     arc(c,3,i,4,6,120,125,1.4f,ground);
                 }
             }
-            case SUB, FROG -> {
+            case FROG -> {
+                for(int j=12;j<base-8;j+=23) {
+                    int x=j%2==0?17:-17;
+                    oval(c,x,j,7,4,faint);
+                    line(c,x,j,x+6,j-1,1.5f,ground);
+                }
+                // The feet stay on their lily pad while the head rises.
+                oval(c,0,base+14,22,5,a);
+                box(c,-12,y,12,base+15,11,0xff51b662);
+                box(c,-8,y+3,8,base+13,8,0xffe5f8ae);
+                for(int s=-1;s<=1;s+=2) {
+                    oval(c,12*s,base+9,6,7,0xff399453);
+                    oval(c,15*s,base+14,7,3,0xff88df70);
+                    if(base-y>12) {
+                        line(c,s*10,y+10,s*15,y+17,4,0xff399453);
+                        oval(c,s*16,y+17,4,2.5f,0xff88df70);
+                    }
+                }
+            }
+            case SUB -> {
                 box(c,-26,y,26,t,9,a);
                 for(int i=0;i<t-9;i+=20) {
                     float x=i%40==0?14:-15;
-                    if(look.style==FROG) {
-                        oval(c,x,i+5,8,4,i<y?faint:0xff3a9856);
-                        line(c,x,i+5,x+7,i+5,1.2f,i<y?ground:a);
-                    } else arc(c,x,i+5,4,4,0,360,1.4f,i<y?faint:ground);
+                    arc(c,x,i+5,4,4,0,360,1.4f,i<y?faint:ground);
                 }
             }
             case GLIDER, KITE -> {
@@ -110,12 +133,9 @@ final class PostcardRail extends Illustration {
                 for(int i=0;i<3;i++) line(c,(i-1)*3,y,(i-1)*11,t,1.5f,GLASS);
             }
             case SUNDAE -> {
-                for(int i=8;i<t;i+=14) {
-                    if(i>y) {
-                        oval(c,0,i,16,7,i%28==8?a:other);
-                        oval(c,-7,i-2,5,2,GLASS);
-                    } else line(c,-13+i%27,i,-9+i%27,i+3,3,faint);
-                }
+                scoops(c,base,value,kick);
+                c.restore();
+                return;
             }
             case ANCHOR -> {
                 for(int i=4;i<t-4;i+=9) {
@@ -124,11 +144,9 @@ final class PostcardRail extends Illustration {
                 }
             }
             case GEAR -> {
-                for(int i=-1;i<=1;i+=2) {
-                    line(c,i*20,4,i*20,t,3,ink);
-                    for(int j=5;j<t;j+=9) line(c,i*20,j,i*15,j,3,j<y?faint:a);
-                }
-                line(c,0,y,0,t,3,a);
+                clockwork(c,y,base);
+                c.restore();
+                return;
             }
             case BASKETBALL -> {
                 box(c,-15,0,15,27,1,faint);
@@ -148,6 +166,98 @@ final class PostcardRail extends Illustration {
         c.translate(0,y);
         if(down) c.scale(1.06f,1.06f);
         marker(c,value,kick);
+        c.restore();
+    }
+
+    private void scoops(Canvas c,float base,float value,float kick) {
+        // A fixed waffle cone, with one more scoop growing in at each step.
+        float rim=base-1;
+        shape(c,0xffdb853c,-14,rim,14,rim,0,base+19);
+        for(int s=-1;s<=1;s+=2) {
+            line(c,s*9,rim+1,-s*3,rim+13,1.4f,GOLD);
+            line(c,s*3,rim+1,-s*6,rim+9,1.4f,GOLD);
+        }
+        box(c,-15,rim-2,15,rim+3,2,GOLD);
+        int capacity=Math.max(3,Math.round((base-22)/15));
+        float step=(base-22)/capacity;
+        float amount=value*capacity;
+        for(int i=0;i<capacity && i<amount;i++) {
+            float size=Math.min(1,amount-i);
+            c.save();
+            c.translate(0,rim-i*step);
+            c.scale(.55f+.45f*size,size);
+            int flavor=switch(i%4){case 0->a;case 1->PINK;case 2->other;default->PAPER;};
+            oval(c,0,-step*.54f,16,step*.73f,flavor);
+            for(int x=-12;x<=12;x+=8) oval(c,x,-2,5,3.6f,flavor);
+            oval(c,-6,-step*.83f,5,2,GLASS);
+            line(c,4,-8,7,-6,1.7f,Look.contrast(flavor));
+            line(c,-7,-4,-4,-6,1.6f,GOLD);
+            c.restore();
+        }
+        if(value>0) {
+            float y=rim-amount*step-6;
+            line(c,0,y,4+kick*2,y-6,1.8f,0xff52ad67);
+            dot(c,0,y,4.3f,RED); dot(c,-1,y-1,1.4f,PAPER);
+        }
+    }
+
+    private void tail(Canvas c,float y,float base,float kick) {
+        float length=base-y;
+        float tip=y-16;
+        float bend=length*.45f;
+        float x=10+kick*4;
+        path.rewind();
+        path.moveTo(-8,base);
+        path.cubicTo(-28,base-bend,-19,tip+9,x,tip);
+        path.cubicTo(x-7,tip+17,28,tip+bend,7,base);
+        path.close();
+        pen.setColor(ORANGE);
+        c.drawPath(path,pen);
+        c.save();
+        c.clipPath(path);
+        float edge=tip+Math.min(35,10+length*.28f);
+        shape(c,PAPER,-27,tip-2,25,tip-2,25,edge,-1,edge+5,-3,edge-2,
+                -10,edge+6,-9,edge-2,-27,edge+8);
+        path.rewind();
+        path.moveTo(-8,base);
+        path.quadTo(-18,base-length*.6f,2,tip+6);
+        path.quadTo(-9,base-length*.6f,4,base);
+        pen.setColor(0x55ffdb83); c.drawPath(path,pen);
+        c.restore();
+        line(c,-10,base+12,10,base+12,6,a);
+    }
+
+    // The pitch circle rolls on both racks. In canvas coordinates clockwise
+    // rotation adds travel on the right and subtracts it on the left.
+    private void clockwork(Canvas c,float y,float base) {
+        final float radius=17, pitch=(float)(2*Math.PI*radius/10);
+        float angle=(base-y)*1.45f/radius;
+        float end=base+18;
+        c.save();
+        c.clipRect(-26,3,26,end);
+        line(c,0,y,0,end,3,a);
+        for(int side=-1;side<=1;side+=2) {
+            float phase=(y+side*angle*radius)%pitch;
+            c.save(); c.scale(side,1);
+            box(c,19.7f,0,22,end,1,ink);
+            for(float j=phase-pitch;j<end+pitch;j+=pitch) {
+                shape(c,ink,20,j-3.4f,15,j-1.65f,15,j+1.65f,20,j+3.4f);
+            }
+            c.restore();
+        }
+        c.restore();
+        c.save();
+        c.translate(0,y);
+        c.rotate((float)Math.toDegrees(angle));
+        for(int i=0;i<10;i++) {
+            shape(c,a,-3.5f,-14,-1.8f,-19.2f,1.8f,-19.2f,3.5f,-14);
+            c.rotate(36);
+        }
+        dot(c,0,0,14.6f,a); dot(c,0,0,10,ground);
+        for(int i=0;i<5;i++) { line(c,0,0,0,-11,3,a); c.rotate(72); }
+        dot(c,0,0,5,GOLD);
+        line(c,-2,0,2,0,1.5f,NIGHT);
+        dot(c,0,-12,1.6f,Look.contrast(a));
         c.restore();
     }
 
@@ -262,24 +372,11 @@ final class PostcardRail extends Illustration {
                 shape(c,other,-16,-4,0,-4,0,18);
                 line(c,0,-18,0,18,1.4f,ink); line(c,-16,-4,16,-4,1.4f,ink);
             }
-            case SUNDAE -> {
-                shape(c,0xffd68742,-12,1,12,1,0,19);
-                line(c,-6,7,8,7,1.3f,GOLD);
-                oval(c,0,0,16,7,PINK); oval(c,-1,-6,13,6,PAPER);
-                oval(c,1,-11,9,5,a); dot(c,-1,-16-k,3,RED);
-            }
             case ANCHOR -> {
                 c.rotate(12*k);
                 arc(c,0,-12,5,5,0,360,3,a); line(c,0,-7,0,16,4,a);
                 line(c,-10,-3,10,-3,3,a); arc(c,0,0,16,16,16,148,4,a);
                 for(int s=-1;s<=1;s+=2) shape(c,a,s*18,0,s*20,10,s*10,7);
-            }
-            case GEAR -> {
-                c.rotate(value*240+30*k);
-                for(int i=0;i<10;i++) { box(c,-3,-19,3,-11,1,a); c.rotate(36); }
-                dot(c,0,0,15,a); dot(c,0,0,10,ground);
-                for(int i=0;i<5;i++) { line(c,0,0,0,-10,3,a); c.rotate(72); }
-                dot(c,0,0,5,GOLD);
             }
             case BASKETBALL -> {
                 c.rotate(value*360+30*k);

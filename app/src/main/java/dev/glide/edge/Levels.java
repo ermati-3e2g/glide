@@ -4,6 +4,8 @@ import android.content.Context;
 import android.hardware.display.DisplayManager;
 import android.media.AudioManager;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.view.Display;
 import android.widget.Toast;
@@ -16,6 +18,7 @@ final class Levels implements Rail.Source {
     private final AudioManager audio;
     private final DisplayManager displays;
     private Toast notice;
+    private final Handler verification=new Handler(Looper.getMainLooper());
 
     Levels(Context context) {
         this.context = context;
@@ -24,6 +27,24 @@ final class Levels implements Rail.Source {
     }
 
     boolean canAdjustLight() { return Settings.System.canWrite(context); }
+
+    void cancelLightCheck() { verification.removeCallbacksAndMessages(null); }
+
+    // The display API accepts a request without returning the applied level.
+    // Allow it to settle. Retry once only if manual mode is still active
+    // and the display remains at the original value, never chase other levels.
+    void finishLight(int before,int target) {
+        cancelLightCheck();
+        if(before==target || adaptive()) return;
+        verification.postDelayed(()->{
+            if(adaptive() || !canAdjustLight() || read(true)!=before) return;
+            if(!write(true,target)) return;
+            verification.postDelayed(()->{
+                if(!adaptive() && read(true)==before)
+                    fail("Brightness stayed the same. Check app or display limits.");
+            },400);
+        },240);
+    }
 
     boolean adaptive() {
         return getInt(context.getContentResolver(),SCREEN_BRIGHTNESS_MODE,SCREEN_BRIGHTNESS_MODE_MANUAL)
@@ -53,12 +74,14 @@ final class Levels implements Rail.Source {
             try {
                 float value = displays.getBrightness(Display.DEFAULT_DISPLAY, DisplayManager.BRIGHTNESS_UNIT_PERCENTAGE);
                 if (Float.isFinite(value) && value >= 0) return Math.min(100, Math.round(value));
-            } catch (SecurityException | IllegalArgumentException ignored) {
+            } catch (SecurityException | IllegalArgumentException | UnsupportedOperationException ignored) {
                 // Still show the stored value if the current display isn't readable.
             }
         }
         int raw = getInt(context.getContentResolver(), SCREEN_BRIGHTNESS, 128);
-        return Math.round(100f * (float)Math.sqrt(Math.max(0, raw - 1) / 254f));
+        // Invert the monotone legacy curve used by write(). Each percentage
+        // has its own integer setting, including the dimmest steps.
+        return Math.min(100,Math.round(((float)Math.sqrt(1+.0616f*Math.max(0,raw-1))-1)/.0308f));
     }
 
     @Override public boolean write(boolean light, int level) {
@@ -75,7 +98,7 @@ final class Levels implements Rail.Source {
                 if (adaptive()) {
                     return fail("Turn off Adaptive brightness in Glide to adjust this display");
                 }
-                int raw = 1 + Math.round(254f * level * level / 10000f);
+                int raw = 1 + level + Math.round(154f * level * level / 10000f);
                 if (!putInt(resolver, SCREEN_BRIGHTNESS, raw)) return fail("Brightness unavailable");
             }
             return true;

@@ -75,6 +75,7 @@ final class EdgeHandle extends View {
     @Override public boolean onTouchEvent(MotionEvent e) {
         int type=e.getActionMasked();
         if(type==MotionEvent.ACTION_DOWN) {
+            levels.cancelLightCheck();
             downX=e.getRawX(); downY=e.getRawY();
             float offset=e.getY()-getHeight()/2f;
             float grip=Math.min(d(13),getHeight()*.16f);
@@ -98,7 +99,7 @@ final class EdgeHandle extends View {
             if(action<2) {
                 boolean light=action==1;
                 limit=levels.max(light);
-                last=initial=levels.read(light);
+                firstLevel=last=initial=levels.read(light);
                 origin=downY+Math.copySign(slop,dy);
             }
         }
@@ -110,7 +111,10 @@ final class EdgeHandle extends View {
         if(type==MotionEvent.ACTION_UP||cancel) {
             active=false;
             invalidate();
-            if(drag && action<2) host.endSwipe();
+            if(drag && action<2) {
+                if(action==1 && !cancel && !blocked) levels.finishLight(firstLevel,last);
+                host.endSwipe();
+            }
             if(cancel && across) host.slideAcross(0,false);
             else if(cancel && drag && action==2) host.move(0,false);
             if(!cancel&&!drag&&Math.abs(e.getRawX()-downX)<2*slop) performClick();
@@ -119,10 +123,16 @@ final class EdgeHandle extends View {
     }
 
     private final TouchFeedback feedback=new TouchFeedback();
+    private int firstLevel;
     private void adjust(float y) {
         boolean light=action==1;
         float distance=d(220)*100f/look.speed;
-        int raw=initial+Math.round((origin-y)*limit/distance);
+        float travel=origin-y;
+        int delta=Math.round(travel*limit/distance);
+        // Gesture recognition already consumed touch slop. Even a short
+        // deliberate swipe past it should produce a brightness step.
+        if(light && delta==0 && travel!=0) delta=travel>0?1:-1;
+        int raw=initial+delta;
         int target=Math.max(0,Math.min(limit,raw));
         if(target!=last) {
             if(!levels.write(light,target)) { blocked=true; return; }
